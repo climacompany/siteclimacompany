@@ -24,7 +24,7 @@ self.addEventListener("push", (event) => {
       body: dados.corpo,
       icon: "/sistema/favicon.png",
       badge: "/sistema/favicon.png",
-      tag: "clima-company-notificacao",
+      tag: dados.tag || "clima-company-notificacao",
     }),
   );
 });
