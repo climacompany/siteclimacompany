@@ -176,6 +176,89 @@ const validateStep = (step) => {
   return !firstInvalid;
 };
 
+// --- Projeto em PDF ---
+const MAX_FILES = 3;
+const MAX_FILE_SIZE = 20 * 1024 * 1024; // o mesmo limite do servidor
+const fileInput = document.getElementById('quiz-file');
+const fileList = document.getElementById('quiz-files');
+const fileError = document.getElementById('quiz-file-error');
+let files = [];
+
+const renderFiles = () => {
+  fileList.replaceChildren(...files.map((file) => {
+    const item = document.createElement('li');
+    const name = document.createElement('span');
+    name.textContent = file.name;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = 'Remover';
+    remove.setAttribute('aria-label', `Remover ${file.name}`);
+    remove.addEventListener('click', () => {
+      files = files.filter((other) => other !== file);
+      fileError.hidden = true;
+      renderFiles();
+      fileInput.focus();
+    });
+    item.append(name, remove);
+    return item;
+  }));
+  fileList.hidden = !files.length;
+  fileInput.closest('label').hidden = files.length >= MAX_FILES;
+};
+
+const getFileProblem = (file) => {
+  if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') return `"${file.name}" não é PDF.`;
+  if (file.size > MAX_FILE_SIZE) return `"${file.name}" passa de 20 MB. Você pode mandar esse pelo WhatsApp.`;
+  if (files.length >= MAX_FILES) return `Dá para anexar até ${MAX_FILES} arquivos.`;
+  return null;
+};
+
+fileInput.addEventListener('change', (event) => {
+  // Aqui o "change" geral do formulário não interessa: ele apagaria a mensagem de erro
+  event.stopPropagation();
+  const problems = new Set();
+  [...fileInput.files].forEach((file) => {
+    if (files.some((other) => other.name === file.name && other.size === file.size)) return;
+    const problem = getFileProblem(file);
+    if (problem) problems.add(problem);
+    else files.push(file);
+  });
+  fileInput.value = ''; // permite escolher de novo um arquivo removido
+  fileError.textContent = [...problems].join(' ');
+  fileError.hidden = !problems.size;
+  renderFiles();
+});
+
+// Um por vez, depois das respostas: se um arquivo falhar, o contato do cliente já está salvo.
+// Devolve os nomes dos que não foram.
+const sendFiles = async (codigo) => {
+  const failed = [];
+  for (const file of files) {
+    try {
+      if (!codigo) throw new Error('As respostas não chegaram ao app');
+      const data = new FormData();
+      data.append('arquivo', file);
+      const response = await fetch(`${APP_URL}/${codigo}/arquivos`, { method: 'POST', body: data });
+      if (!response.ok) throw new Error(`App recusou o arquivo (${response.status})`);
+    } catch (error) {
+      console.error('Erro ao enviar o PDF:', error);
+      failed.push(file.name);
+    }
+  }
+  return failed;
+};
+
+const showFilesError = (names) => {
+  const box = document.getElementById('quiz-file-failed');
+  const link = document.createElement('a');
+  link.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent('Olá! Preenchi o questionário do site e quero mandar o projeto em PDF.')}`;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.textContent = 'Mandar pelo WhatsApp';
+  box.replaceChildren(`Suas respostas chegaram, mas não conseguimos receber: ${names.join(', ')}. `, link);
+  box.hidden = false;
+};
+
 // Junta as respostas preenchidas, na ordem do questionário: [["Procura", "A, B"], ...]
 const getAnswers = () => {
   const answers = new Map();
@@ -184,6 +267,7 @@ const getAnswers = () => {
     if (!text || name === 'botcheck') return;
     answers.set(name, answers.has(name) ? `${answers.get(name)}, ${text}` : text);
   });
+  if (files.length) answers.set('Projeto em PDF', files.map((file) => file.name).join(', '));
   return [...answers];
 };
 
@@ -227,15 +311,18 @@ const sendToApp = async (answers) => {
     })
   });
   if (!response.ok) throw new Error(`App recusou o envio (${response.status})`);
+  return (await response.json()).codigo;
 };
 
 // Basta um dos dois caminhos funcionar para a equipe receber. Só avisa o cliente se os dois falharem.
+// Devolve o código do app para anexar os PDFs (nada, se o app falhou).
 const sendAnswers = async (answers) => {
   const isBot = form.elements.botcheck.checked;
   const results = await Promise.allSettled([sendByEmail(answers), ...(isBot ? [] : [sendToApp(answers)])]);
   const failures = results.filter((result) => result.status === 'rejected');
   failures.forEach((failure) => console.error('Erro ao enviar o questionário:', failure.reason));
   if (failures.length === results.length) throw new Error('Nenhum envio funcionou');
+  return results[1]?.value;
 };
 
 // Se os envios falharem, o cliente ainda consegue mandar as mesmas respostas pelo WhatsApp
@@ -278,7 +365,10 @@ form.addEventListener('submit', async (event) => {
   btnNext.textContent = 'Enviando...';
 
   try {
-    await sendAnswers(answers);
+    const codigo = await sendAnswers(answers);
+    if (files.length) btnNext.textContent = 'Enviando o PDF...';
+    const failedFiles = await sendFiles(codigo);
+    if (failedFiles.length) showFilesError(failedFiles);
     form.hidden = true;
     document.querySelector('.quiz-intro').hidden = true;
     const done = document.getElementById('quiz-done');

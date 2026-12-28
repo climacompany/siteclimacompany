@@ -257,6 +257,75 @@
   font-weight: 600;
 }
 
+.quiz-files {
+  list-style: none;
+  margin-bottom: 0.75rem;
+}
+
+.quiz-files li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--color-brand-hover);
+  border-radius: var(--radius-md);
+}
+
+.quiz-files span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quiz-files button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  font: 600 0.9rem var(--font-primary);
+  color: var(--text-main);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.quiz-file {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  margin-bottom: 0.5rem;
+  border: 1px dashed var(--text-muted);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.quiz-file:hover {
+  border-color: var(--color-brand-hover);
+}
+
+.quiz-file:has(input:focus-visible) {
+  outline: 2px solid var(--color-brand-hover);
+  outline-offset: 2px;
+}
+
+.quiz-file input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.quiz-done .quiz-error {
+  margin: 0 0 2rem;
+}
+
 .quiz-nav {
   display: flex;
   gap: 1rem;
