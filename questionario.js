@@ -1,12 +1,14 @@
 /**
  * Clima Company - Questionário
- * As respostas são enviadas por e-mail pelo Web3Forms.
+ * As respostas vão para o app da Clima Company (que notifica os celulares) e,
+ * também, por e-mail, pelo Web3Forms.
  */
 
 // Cole aqui a chave que o Web3Forms manda para o seu e-mail (https://web3forms.com).
 // Ela pode ficar visível no site: só serve para enviar mensagens para o dono da chave.
 const WEB3FORMS_KEY = 'ba7f1def-f099-4282-a022-1af053f7ea33';
 
+const APP_URL = 'https://backend-production-cae4.up.railway.app/questionarios';
 const ENVIO_URL = 'https://api.web3forms.com/submit';
 const WHATSAPP = '5512996812419';
 
@@ -208,7 +210,35 @@ const sendByEmail = async (answers) => {
   if (!response.ok || !result.success) throw new Error(`Envio recusado (${response.status})`);
 };
 
-// Se o e-mail falhar, o cliente ainda consegue mandar as mesmas respostas pelo WhatsApp
+const sendToApp = async (answers) => {
+  const { Nome, WhatsApp, email } = Object.fromEntries(answers);
+  const response = await fetch(APP_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    // Os cortes seguem os limites do servidor: um texto longo demais não pode barrar o envio
+    body: JSON.stringify({
+      nome: Nome.slice(0, 120),
+      whatsapp: WhatsApp.slice(0, 30),
+      email: email?.slice(0, 200),
+      resumo: getSummary(),
+      respostas: answers
+        .filter(([name]) => name !== 'Nome' && name !== 'WhatsApp')
+        .map(([name, value]) => ({ pergunta: name === 'email' ? 'E-mail' : name, resposta: value.slice(0, 2000) }))
+    })
+  });
+  if (!response.ok) throw new Error(`App recusou o envio (${response.status})`);
+};
+
+// Basta um dos dois caminhos funcionar para a equipe receber. Só avisa o cliente se os dois falharem.
+const sendAnswers = async (answers) => {
+  const isBot = form.elements.botcheck.checked;
+  const results = await Promise.allSettled([sendByEmail(answers), ...(isBot ? [] : [sendToApp(answers)])]);
+  const failures = results.filter((result) => result.status === 'rejected');
+  failures.forEach((failure) => console.error('Erro ao enviar o questionário:', failure.reason));
+  if (failures.length === results.length) throw new Error('Nenhum envio funcionou');
+};
+
+// Se os envios falharem, o cliente ainda consegue mandar as mesmas respostas pelo WhatsApp
 const showSendError = (answers) => {
   const text = ['Olá! Preenchi o questionário do site:', ...answers.map(([name, value]) => `${name}: ${value}`)].join('\n');
   const link = document.createElement('a');
@@ -248,15 +278,14 @@ form.addEventListener('submit', async (event) => {
   btnNext.textContent = 'Enviando...';
 
   try {
-    await sendByEmail(answers);
+    await sendAnswers(answers);
     form.hidden = true;
     document.querySelector('.quiz-intro').hidden = true;
     const done = document.getElementById('quiz-done');
     done.hidden = false;
     window.scrollTo({ top: 0 });
     done.querySelector('h2').focus({ preventScroll: true });
-  } catch (error) {
-    console.error('Erro ao enviar o questionário:', error);
+  } catch {
     showSendError(answers);
   } finally {
     btnNext.disabled = false;
