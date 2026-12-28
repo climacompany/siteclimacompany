@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Questionário | Clima Company</title>
+  <meta name="description" content="Conte o que você procura em aquecimento e climatização e receba uma indicação da Clima Company.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="questionario.css?v=1">
+  <link rel="icon" type="image/png" href="imagens/cc logo sem escrita com fundo.png">
+  <script src="questionario-perguntas.js?v=1" defer></script>
+  <script src="questionario.js?v=1" defer></script>
+</head>
+
+<body>
+  <header id="navbar" class="navbar scrolled">
+    <div class="nav-container">
+      <a href="index.html" class="nav-brand"><img src="imagens/logo.png" alt="Clima Company" class="nav-logo-img"></a>
+      <nav class="nav-links">
+        <a href="index.html">Voltar ao Início</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="quiz-page">
+    <div class="quiz-intro">
+      <h1 class="quiz-title">O que você procura?</h1>
+      <p>As perguntas mudam conforme o que você já sabe. Se tiver dúvida em alguma, pode deixar em branco.</p>
+    </div>
+
+    <form id="quiz" class="quiz-card" novalidate>
+      <p id="quiz-step-label" class="quiz-step-label" aria-live="polite">Etapa 1</p>
+      <div class="quiz-progress"><div id="quiz-progress-bar"></div></div>
+
+      <!-- Primeira etapa: necessidade. As opções vêm de questionario-perguntas.js -->
+      <section class="quiz-step" data-step>
+        <h2 tabindex="-1">Sua necessidade</h2>
+
+        <fieldset data-required data-error="Escolha pelo menos uma opção.">
+          <legend>O que você precisa? <small>Pode marcar mais de uma</small></legend>
+          <div class="quiz-options" id="quiz-procura"></div>
+        </fieldset>
+      </section>
+
+      <!-- Uma etapa para cada assunto marcado, criada por questionario.js -->
+      <div id="quiz-temas"></div>
+
+      <!-- Imóvel -->
+      <section class="quiz-step" data-step hidden>
+        <h2 tabindex="-1">Seu imóvel</h2>
+
+        <fieldset data-required data-error="Escolha o tipo de imóvel.">
+          <legend>Tipo de imóvel</legend>
+          <div class="quiz-options">
+            <label><input type="radio" name="Tipo de imóvel" value="Casa"><span>Casa</span></label>
+            <label><input type="radio" name="Tipo de imóvel" value="Apartamento"><span>Apartamento</span></label>
+            <label><input type="radio" name="Tipo de imóvel" value="Hotel ou pousada"><span>Hotel ou pousada</span></label>
+            <label><input type="radio" name="Tipo de imóvel" value="Comércio, indústria ou condomínio"><span>Comércio, indústria ou condomínio</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset data-required data-error="Escolha a situação do imóvel.">
+          <legend>Situação do imóvel</legend>
+          <div class="quiz-options">
+            <label><input type="radio" name="Situação do imóvel" value="Pronto"><span>Pronto</span></label>
+            <label><input type="radio" name="Situação do imóvel" value="Em obra ou reforma"><span>Em obra ou reforma</span></label>
+            <label><input type="radio" name="Situação do imóvel" value="Ainda no projeto"><span>Ainda no projeto</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset data-question data-if-name="Situação do imóvel" data-if-values='["Em obra ou reforma"]'>
+          <legend>Em que fase está a obra?</legend>
+          <div class="quiz-options">
+            <label><input type="radio" name="Fase da obra" value="Fundação ou estrutura"><span>Fundação ou estrutura</span></label>
+            <label><input type="radio" name="Fase da obra" value="Paredes e tubulações"><span>Paredes e tubulações</span></label>
+            <label><input type="radio" name="Fase da obra" value="Contrapiso"><span>Contrapiso</span></label>
+            <label><input type="radio" name="Fase da obra" value="Acabamento"><span>Acabamento</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset data-question data-if-name="Situação do imóvel" data-if-values='["Em obra ou reforma", "Ainda no projeto"]'>
+          <legend>Tem arquiteto ou engenheiro no projeto?</legend>
+          <div class="quiz-options">
+            <label><input type="radio" name="Arquiteto ou engenheiro" value="Sim, e podem falar com ele"><span>Sim, e podem falar com ele</span></label>
+            <label><input type="radio" name="Arquiteto ou engenheiro" value="Sim, mas prefiro tratar direto"><span>Sim, mas prefiro tratar direto</span></label>
+            <label><input type="radio" name="Arquiteto ou engenheiro" value="Não"><span>Não</span></label>
+          </div>
+        </fieldset>
+
+        <label class="quiz-field">Cidade e bairro
+          <input type="text" name="Cidade e bairro" required data-error="Informe a cidade." placeholder="Ex.: Campos do Jordão, Capivari">
+        </label>
+      </section>
+
+      <!-- Prazo e preferências -->
+      <section class="quiz-step" data-step hidden>
+        <h2 tabindex="-1">Prazo e preferências</h2>
+
+        <fieldset data-required data-error="Escolha um prazo.">
+          <legend>Para quando você precisa?</legend>
+          <div class="quiz-options">
+            <label><input type="radio" name="Prazo" value="É urgente"><span>É urgente</span></label>
+            <label><input type="radio" name="Prazo" value="Nos próximos 30 dias"><span>Nos próximos 30 dias</span></label>
+            <label><input type="radio" name="Prazo" value="De 1 a 3 meses"><span>De 1 a 3 meses</span></label>
+            <label><input type="radio" name="Prazo" value="Só estou pesquisando"><span>Só estou pesquisando</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>O que mais pesa na sua escolha? <small>Opcional</small></legend>
+          <div class="quiz-options">
+            <label><input type="checkbox" name="O que mais importa" value="Menor preço de compra"><span>Menor preço de compra</span></label>
+            <label><input type="checkbox" name="O que mais importa" value="Economia na conta do mês"><span>Economia na conta do mês</span></label>
+            <label><input type="checkbox" name="O que mais importa" value="Conforto e desempenho"><span>Conforto e desempenho</span></label>
+            <label><input type="checkbox" name="O que mais importa" value="Marca e garantia"><span>Marca e garantia</span></label>
+          </div>
+        </fieldset>
+
+        <label class="quiz-field">Quanto pretende investir? <small>Opcional</small>
+          <select name="Investimento previsto">
+            <option value="">Prefiro não informar</option>
+            <option>Até R$ 3 mil</option><option>De R$ 3 mil a R$ 10 mil</option><option>De R$ 10 mil a R$ 30 mil</option><option>Acima de R$ 30 mil</option>
+          </select>
+        </label>
+      </section>
+
+      <!-- Contato -->
+      <section class="quiz-step" data-step hidden>
+        <h2 tabindex="-1">Seu contato</h2>
+
+        <label class="quiz-field">Nome
+          <input type="text" name="Nome" autocomplete="name" required data-error="Informe seu nome.">
+        </label>
+        <label class="quiz-field">WhatsApp com DDD
+          <input type="tel" name="WhatsApp" autocomplete="tel" required data-phone data-error="Informe o número com DDD." placeholder="(12) 99999-9999">
+        </label>
+        <label class="quiz-field">E-mail <small>Opcional</small>
+          <input type="email" name="email" autocomplete="email" data-error="Confira o e-mail digitado.">
+        </label>
+        <label class="quiz-field">Como nos conheceu? <small>Opcional</small>
+          <select name="Como conheceu">
+            <option value="">Selecione</option>
+            <option>Google</option><option>Instagram ou Facebook</option><option>Indicação</option><option>Já sou cliente</option><option>Outro</option>
+          </select>
+        </label>
+        <label class="quiz-field">Quer contar mais alguma coisa? <small>Opcional</small>
+          <textarea name="Observações" rows="3"></textarea>
+        </label>
+
+        <!-- Armadilha para robôs: fica invisível para as pessoas -->
+        <input type="checkbox" name="botcheck" class="quiz-trap" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+        <p class="quiz-privacy">Ao enviar, você autoriza a Clima Company a usar estes dados para entrar em contato sobre o seu pedido.</p>
+      </section>
+
+      <div id="quiz-error" class="quiz-error" role="alert" hidden></div>
+
+      <div class="quiz-nav">
+        <button type="button" id="quiz-back" class="btn-outline" hidden>Voltar</button>
+        <button type="submit" id="quiz-next" class="btn-solid">Continuar</button>
+      </div>
+    </form>
+
+    <section id="quiz-done" class="quiz-card quiz-done" hidden>
+      <h2 tabindex="-1">Recebemos suas respostas</h2>
+      <p>Nossa equipe vai analisar o que você precisa e chamar no WhatsApp informado.</p>
+      <a href="index.html" class="btn-outline">Voltar ao site</a>
+    </section>
+  </main>
+</body>
+
+</html>

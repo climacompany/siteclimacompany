@@ -475,7 +475,20 @@ button:focus-visible {
 
 .cta-group {
   display: flex;
-  gap: 1rem;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Celulares baixos: sobe o texto para não encostar nos dois botões */
+@media (max-width: 768px) and (max-height: 700px) {
+  .hero .hero-text-block {
+    margin-top: 0;
+  }
+
+  .hero #hero-description {
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
 }
 
 .btn-cta {

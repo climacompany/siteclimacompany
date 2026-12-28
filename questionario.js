@@ -1,0 +1,269 @@
+/**
+ * Clima Company - Questionário
+ * As respostas são enviadas por e-mail pelo Web3Forms.
+ */
+
+// Cole aqui a chave que o Web3Forms manda para o seu e-mail (https://web3forms.com).
+// Ela pode ficar visível no site: só serve para enviar mensagens para o dono da chave.
+const WEB3FORMS_KEY = 'ba7f1def-f099-4282-a022-1af053f7ea33';
+
+const ENVIO_URL = 'https://api.web3forms.com/submit';
+const WHATSAPP = '5512996812419';
+
+const form = document.getElementById('quiz');
+const btnBack = document.getElementById('quiz-back');
+const btnNext = document.getElementById('quiz-next');
+const errorBox = document.getElementById('quiz-error');
+
+// --- Montagem das etapas a partir de questionario-perguntas.js ---
+const escapeHtml = (text) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fieldName = (tema, nome) => `${tema.nome} - ${nome}`;
+
+// Atributos lidos por updateQuestions para decidir se a pergunta aparece
+const conditionAttrs = (tema, { niveis, se }) => {
+  let attrs = `data-question data-tema="${tema.id}"`;
+  if (niveis) attrs += ` data-min="${niveis[0]}" data-max="${niveis[1]}"`;
+  if (se) attrs += ` data-if-name="${escapeHtml(fieldName(tema, se.nome))}" data-if-values="${escapeHtml(JSON.stringify(se.valores))}"`;
+  return attrs;
+};
+
+const renderScale = (tema) => `
+  <fieldset data-question data-tema="${tema.id}" data-required data-error="Escolha uma opção da escala.">
+    <legend>${escapeHtml(tema.perguntaEscala || 'Quanto você já sabe sobre o que precisa?')}</legend>
+    <div class="quiz-scale">
+      ${tema.escala.map(([titulo, descricao], i) => `
+        <label>
+          <input type="radio" name="${escapeHtml(fieldName(tema, 'Quanto já sabe'))}" value="${i + 1} de 4: ${escapeHtml(titulo)}" data-level="${i + 1}">
+          <span class="quiz-meter" aria-hidden="true">${[0, 1, 2, 3].map((n) => `<i${n <= i ? ' class="on"' : ''}></i>`).join('')}</span>
+          <strong>${escapeHtml(titulo)}</strong>
+          <span class="quiz-scale-text">${escapeHtml(descricao)}</span>
+        </label>`).join('')}
+    </div>
+  </fieldset>`;
+
+const renderQuestion = (tema, item) => {
+  const attrs = conditionAttrs(tema, item);
+  if (item.aviso) return `<p class="quiz-note${item.alerta ? ' quiz-alert' : ''}" ${item.alerta ? 'role="alert"' : ''} ${attrs}>${escapeHtml(item.aviso)}</p>`;
+
+  const name = escapeHtml(fieldName(tema, item.nome));
+  const title = escapeHtml(item.pergunta);
+  if (item.tipo === 'texto' || item.tipo === 'longo') {
+    const placeholder = item.exemplo ? ` placeholder="${escapeHtml(item.exemplo)}"` : '';
+    return `<label class="quiz-field" ${attrs}>${title}
+      ${item.tipo === 'texto' ? `<input type="text" name="${name}"${placeholder}>` : `<textarea name="${name}" rows="3"${placeholder}></textarea>`}
+    </label>`;
+  }
+
+  const type = item.tipo === 'varias' ? 'checkbox' : 'radio';
+  return `<fieldset ${attrs}>
+    <legend>${title}${type === 'checkbox' ? ' <small>Pode marcar mais de uma</small>' : ''}</legend>
+    <div class="quiz-options">
+      ${item.opcoes.map((opcao) => `<label><input type="${type}" name="${name}" value="${escapeHtml(opcao)}"><span>${escapeHtml(opcao)}</span></label>`).join('')}
+    </div>
+  </fieldset>`;
+};
+
+document.getElementById('quiz-procura').innerHTML = TEMAS.map((tema) => `
+  <label><input type="checkbox" name="Procura" value="${escapeHtml(tema.opcao)}" data-pick="${tema.id}"><span>${escapeHtml(tema.opcao)}</span></label>`).join('');
+
+document.getElementById('quiz-temas').innerHTML = TEMAS.map((tema) => `
+  <section class="quiz-step" data-step data-step-tema="${tema.id}" hidden>
+    <h2 tabindex="-1">${escapeHtml(tema.nome)}</h2>
+    ${tema.escala ? renderScale(tema) : ''}
+    ${tema.perguntas.map((item) => renderQuestion(tema, item)).join('')}
+  </section>`).join('');
+
+// --- Perguntas e etapas que dependem das respostas ---
+const allSteps = [...form.querySelectorAll('[data-step]')];
+const questions = [...form.querySelectorAll('[data-question]')];
+let current = allSteps[0];
+
+const isPicked = (temaId) => form.querySelector(`[data-pick="${temaId}"]`).checked;
+const getSteps = () => allSteps.filter((step) => !step.dataset.stepTema || isPicked(step.dataset.stepTema));
+
+const isQuestionActive = ({ dataset }) => {
+  if (dataset.tema && !isPicked(dataset.tema)) return false;
+  if (dataset.min) {
+    const level = form.querySelector(`[data-tema="${dataset.tema}"] [data-level]:checked`);
+    if (!level || level.dataset.level < dataset.min || level.dataset.level > dataset.max) return false;
+  }
+  if (dataset.ifName) {
+    const values = JSON.parse(dataset.ifValues);
+    return [...form.elements].some((el) => el.name === dataset.ifName && el.checked && !el.disabled && values.includes(el.value));
+  }
+  // Sem condição própria, espera a escala do assunto ser respondida
+  const hasScale = dataset.tema && form.querySelector(`[data-tema="${dataset.tema}"] [data-level]`);
+  return !hasScale || 'required' in dataset || !!form.querySelector(`[data-tema="${dataset.tema}"] [data-level]:checked`);
+};
+
+// Pergunta escondida fica desativada, então não vai no e-mail. A ordem da página garante
+// que a pergunta principal seja avaliada antes das que dependem dela.
+const updateQuestions = () => {
+  questions.forEach((question) => {
+    const active = isQuestionActive(question);
+    question.hidden = !active;
+    question.querySelectorAll('input, textarea, select').forEach((el) => { el.disabled = !active; });
+  });
+};
+
+const updateProgress = () => {
+  const steps = getSteps();
+  const position = steps.indexOf(current) + 1;
+  document.getElementById('quiz-step-label').textContent = `Etapa ${position} de ${steps.length}`;
+  document.getElementById('quiz-progress-bar').style.width = `${(position / steps.length) * 100}%`;
+};
+
+const showStep = (step) => {
+  current = step;
+  const steps = getSteps();
+  allSteps.forEach((el) => { el.hidden = el !== step; });
+  btnBack.hidden = step === steps[0];
+  btnNext.textContent = step === steps.at(-1) ? 'Enviar respostas' : 'Continuar';
+  errorBox.hidden = true;
+  updateProgress();
+};
+
+const goToStep = (step) => {
+  showStep(step);
+  window.scrollTo({ top: 0 });
+  step.querySelector('h2').focus({ preventScroll: true });
+};
+
+const clearMessage = (container) => {
+  container.querySelector('.quiz-msg')?.remove();
+  container.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+};
+
+const showMessage = (container, text) => {
+  const msg = document.createElement('p');
+  msg.className = 'quiz-msg';
+  msg.textContent = text;
+  container.appendChild(msg);
+};
+
+const isFieldValid = (el) => {
+  const value = el.value.trim();
+  if (el.required && !value) return false;
+  if (el.hasAttribute('data-phone')) {
+    const digits = value.replace(/\D/g, '');
+    return digits.length >= 10 && digits.length <= 13;
+  }
+  return el.checkValidity();
+};
+
+const validateStep = (step) => {
+  let firstInvalid = null;
+
+  step.querySelectorAll('fieldset[data-required]:not([hidden])').forEach((group) => {
+    clearMessage(group);
+    if (group.querySelector('input:checked')) return;
+    showMessage(group, group.dataset.error);
+    firstInvalid = firstInvalid || group.querySelector('input');
+  });
+
+  step.querySelectorAll('.quiz-field [data-error]').forEach((el) => {
+    const field = el.closest('.quiz-field');
+    clearMessage(field);
+    if (isFieldValid(el)) return;
+    el.setAttribute('aria-invalid', 'true');
+    showMessage(field, el.dataset.error);
+    firstInvalid = firstInvalid || el;
+  });
+
+  if (firstInvalid) firstInvalid.focus();
+  return !firstInvalid;
+};
+
+// Junta as respostas preenchidas, na ordem do questionário: [["Procura", "A, B"], ...]
+const getAnswers = () => {
+  const answers = new Map();
+  new FormData(form).forEach((value, name) => {
+    const text = value.trim();
+    if (!text || name === 'botcheck') return;
+    answers.set(name, answers.has(name) ? `${answers.get(name)}, ${text}` : text);
+  });
+  return [...answers];
+};
+
+// Ex.: "Calefação 4/4, Piscina 1/4", para saber pelo assunto do e-mail o quanto o cliente já definiu
+const getSummary = () => TEMAS.filter((tema) => isPicked(tema.id)).map((tema) => {
+  const level = form.querySelector(`[data-tema="${tema.id}"] [data-level]:checked`);
+  return level ? `${tema.nome} ${level.dataset.level}/4` : tema.nome;
+}).join(', ');
+
+const sendByEmail = async (answers) => {
+  if (!WEB3FORMS_KEY) throw new Error('Chave do Web3Forms não configurada em questionario.js');
+
+  const { Nome } = Object.fromEntries(answers);
+  // URLSearchParams em vez de FormData: com FormData, os nomes das perguntas chegam com os acentos trocados
+  const data = new URLSearchParams();
+  data.append('access_key', WEB3FORMS_KEY);
+  data.append('subject', `Novo questionário: ${Nome} (${getSummary()})`);
+  data.append('from_name', 'Site Clima Company');
+  if (form.elements.botcheck.checked) data.append('botcheck', 'on');
+  answers.forEach(([name, value]) => data.append(name, value));
+
+  const response = await fetch(ENVIO_URL, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+  const result = await response.json();
+  if (!response.ok || !result.success) throw new Error(`Envio recusado (${response.status})`);
+};
+
+// Se o e-mail falhar, o cliente ainda consegue mandar as mesmas respostas pelo WhatsApp
+const showSendError = (answers) => {
+  const text = ['Olá! Preenchi o questionário do site:', ...answers.map(([name, value]) => `${name}: ${value}`)].join('\n');
+  const link = document.createElement('a');
+  link.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.textContent = 'Enviar as respostas pelo WhatsApp';
+  errorBox.replaceChildren('Não foi possível enviar agora. Suas respostas continuam aqui: tente de novo ou use o WhatsApp. ', link);
+  errorBox.hidden = false;
+};
+
+form.addEventListener('change', (event) => {
+  updateQuestions();
+  updateProgress();
+  const container = event.target.closest('fieldset, .quiz-field');
+  if (container) clearMessage(container);
+});
+
+btnBack.addEventListener('click', () => {
+  const steps = getSteps();
+  goToStep(steps[steps.indexOf(current) - 1]);
+});
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (btnNext.disabled || !validateStep(current)) return;
+  const steps = getSteps();
+  if (current !== steps.at(-1)) {
+    goToStep(steps[steps.indexOf(current) + 1]);
+    return;
+  }
+
+  const answers = getAnswers();
+  errorBox.hidden = true;
+  btnNext.disabled = true;
+  btnBack.disabled = true;
+  btnNext.textContent = 'Enviando...';
+
+  try {
+    await sendByEmail(answers);
+    form.hidden = true;
+    document.querySelector('.quiz-intro').hidden = true;
+    const done = document.getElementById('quiz-done');
+    done.hidden = false;
+    window.scrollTo({ top: 0 });
+    done.querySelector('h2').focus({ preventScroll: true });
+  } catch (error) {
+    console.error('Erro ao enviar o questionário:', error);
+    showSendError(answers);
+  } finally {
+    btnNext.disabled = false;
+    btnBack.disabled = false;
+    btnNext.textContent = 'Enviar respostas';
+  }
+});
+
+updateQuestions();
+showStep(allSteps[0]);
