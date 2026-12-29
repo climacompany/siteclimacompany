@@ -35,7 +35,7 @@ const renderScale = (tema) => `
     <div class="quiz-scale">
       ${tema.escala.map(([titulo, descricao], i) => `
         <label>
-          <input type="radio" name="${escapeHtml(fieldName(tema, 'Quanto já sabe'))}" value="${i + 1} de 4: ${escapeHtml(titulo)}" data-level="${i + 1}">
+          <input type="radio" name="${escapeHtml(fieldName(tema, 'Quanto já sabe'))}" value="${escapeHtml(`${titulo} (${descricao})`)}" data-level="${i + 1}">
           <span class="quiz-meter" aria-hidden="true">${[0, 1, 2, 3].map((n) => `<i${n <= i ? ' class="on"' : ''}></i>`).join('')}</span>
           <strong>${escapeHtml(titulo)}</strong>
           <span class="quiz-scale-text">${escapeHtml(descricao)}</span>
@@ -259,17 +259,41 @@ const showFilesError = (names) => {
   box.hidden = false;
 };
 
-// Junta as respostas preenchidas, na ordem do questionário: [["Procura", "A, B"], ...]
+// A pergunta como o cliente leu, sem o "Opcional" ou o "Pode marcar mais de uma"
+const getQuestionText = (field) => (field.closest('fieldset')?.querySelector('legend') || field.closest('.quiz-field')).firstChild.textContent.trim();
+
+// Junta as respostas preenchidas, na ordem do questionário. "rotulo" é o nome curto, para o
+// resumo no app. Ex.: { assunto: "Água quente", rotulo: "Pessoas", pergunta: "Quantas pessoas usam o imóvel?", resposta: "8" }
 const getAnswers = () => {
   const answers = new Map();
   new FormData(form).forEach((value, name) => {
     const text = value.trim();
     if (!text || name === 'botcheck') return;
-    answers.set(name, answers.has(name) ? `${answers.get(name)}, ${text}` : text);
+    if (answers.has(name)) {
+      answers.get(name).resposta += `, ${text}`;
+      return;
+    }
+    const field = [...form.elements].find((el) => el.name === name && !el.disabled);
+    const temaId = field.closest('[data-step-tema]')?.dataset.stepTema;
+    const assunto = TEMAS.find((tema) => tema.id === temaId)?.nome;
+    answers.set(name, {
+      assunto,
+      rotulo: assunto ? name.slice(assunto.length + 3) : name === 'email' ? 'E-mail' : name,
+      pergunta: getQuestionText(field),
+      resposta: text
+    });
   });
-  if (files.length) answers.set('Projeto em PDF', files.map((file) => file.name).join(', '));
-  return [...answers];
+  if (files.length) {
+    answers.set('Projeto em PDF', {
+      rotulo: 'Projeto em PDF', pergunta: getQuestionText(fileInput), resposta: files.map((file) => file.name).join(', ')
+    });
+  }
+  return [...answers.values()];
 };
+
+const findAnswer = (answers, rotulo) => answers.find((answer) => answer.rotulo === rotulo)?.resposta;
+const isContact = ({ rotulo }) => ['Nome', 'WhatsApp', 'E-mail'].includes(rotulo);
+const getFullQuestion = ({ assunto, pergunta }) => (assunto ? `${assunto}: ${pergunta}` : pergunta);
 
 // Ex.: "Calefação 4/4, Piscina 1/4", para saber pelo assunto do e-mail o quanto o cliente já definiu
 const getSummary = () => TEMAS.filter((tema) => isPicked(tema.id)).map((tema) => {
@@ -280,14 +304,15 @@ const getSummary = () => TEMAS.filter((tema) => isPicked(tema.id)).map((tema) =>
 const sendByEmail = async (answers) => {
   if (!WEB3FORMS_KEY) throw new Error('Chave do Web3Forms não configurada em questionario.js');
 
-  const { Nome } = Object.fromEntries(answers);
   // URLSearchParams em vez de FormData: com FormData, os nomes das perguntas chegam com os acentos trocados
   const data = new URLSearchParams();
   data.append('access_key', WEB3FORMS_KEY);
-  data.append('subject', `Novo questionário: ${Nome} (${getSummary()})`);
+  data.append('subject', `Novo questionário: ${findAnswer(answers, 'Nome')} (${getSummary()})`);
   data.append('from_name', 'Site Clima Company');
   if (form.elements.botcheck.checked) data.append('botcheck', 'on');
-  answers.forEach(([name, value]) => data.append(name, value));
+  // Contato no alto do e-mail. O nome "email" faz o "Responder" ir para o cliente.
+  answers.filter(isContact).forEach(({ rotulo, resposta }) => data.append(rotulo === 'E-mail' ? 'email' : rotulo, resposta));
+  answers.filter((answer) => !isContact(answer)).forEach((answer) => data.append(getFullQuestion(answer), answer.resposta));
 
   const response = await fetch(ENVIO_URL, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
   const result = await response.json();
@@ -295,19 +320,18 @@ const sendByEmail = async (answers) => {
 };
 
 const sendToApp = async (answers) => {
-  const { Nome, WhatsApp, email } = Object.fromEntries(answers);
   const response = await fetch(APP_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     // Os cortes seguem os limites do servidor: um texto longo demais não pode barrar o envio
     body: JSON.stringify({
-      nome: Nome.slice(0, 120),
-      whatsapp: WhatsApp.slice(0, 30),
-      email: email?.slice(0, 200),
+      nome: findAnswer(answers, 'Nome').slice(0, 120),
+      whatsapp: findAnswer(answers, 'WhatsApp').slice(0, 30),
+      email: findAnswer(answers, 'E-mail')?.slice(0, 200),
       resumo: getSummary(),
       respostas: answers
-        .filter(([name]) => name !== 'Nome' && name !== 'WhatsApp')
-        .map(([name, value]) => ({ pergunta: name === 'email' ? 'E-mail' : name, resposta: value.slice(0, 2000) }))
+        .filter(({ rotulo }) => rotulo !== 'Nome' && rotulo !== 'WhatsApp')
+        .map((answer) => ({ ...answer, resposta: answer.resposta.slice(0, 2000) }))
     })
   });
   if (!response.ok) throw new Error(`App recusou o envio (${response.status})`);
@@ -327,7 +351,7 @@ const sendAnswers = async (answers) => {
 
 // Se os envios falharem, o cliente ainda consegue mandar as mesmas respostas pelo WhatsApp
 const showSendError = (answers) => {
-  const text = ['Olá! Preenchi o questionário do site:', ...answers.map(([name, value]) => `${name}: ${value}`)].join('\n');
+  const text = ['Olá! Preenchi o questionário do site:', ...answers.map((answer) => `*${getFullQuestion(answer)}*\n${answer.resposta}`)].join('\n\n');
   const link = document.createElement('a');
   link.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
   link.target = '_blank';

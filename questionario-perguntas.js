@@ -5,8 +5,8 @@
  * (quanto o cliente já sabe) e mostra só as perguntas que combinam com a resposta.
  *
  * Campos de cada pergunta:
- *   nome      como a resposta aparece no e-mail
- *   pergunta  o que o cliente lê
+ *   nome      nome curto da resposta, usado no resumo do app
+ *   pergunta  o que o cliente lê, e também o que aparece no e-mail
  *   tipo      'uma' (escolhe uma), 'varias' (marca várias), 'texto' (linha) ou 'longo' (caixa de texto)
  *   opcoes    alternativas, para 'uma' e 'varias'
  *   niveis    [de, até] na escala; sem isso, aparece em todos os níveis
