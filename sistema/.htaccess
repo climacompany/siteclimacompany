@@ -1,0 +1,7 @@
+# A página inicial muda a cada publicação: o navegador precisa conferir se há versão nova.
+# Os arquivos de assets/ têm nome próprio por versão e podem ficar guardados.
+<IfModule mod_headers.c>
+  <FilesMatch "^(index\.html|sw\.js|manifest\.json)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
