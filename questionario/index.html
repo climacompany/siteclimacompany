@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="/questionario.css?v=2">
   <link rel="icon" type="image/png" href="/imagens/cc logo sem escrita com fundo.png">
   <script src="/questionario-perguntas.js?v=2" defer></script>
-  <script src="/questionario.js?v=4" defer></script>
+  <script src="/questionario.js?v=5" defer></script>
 </head>
 
 <body>
@@ -92,6 +92,50 @@
             <label><input type="radio" name="Arquiteto ou engenheiro" value="Não"><span>Não</span></label>
           </div>
         </fieldset>
+
+        <!-- Quem ainda não sabe os detalhes da obra não vê as perguntas seguintes -->
+        <fieldset data-question data-if-name="Situação do imóvel" data-if-values='["Em obra ou reforma", "Ainda no projeto"]'>
+          <legend>O que você já sabe sobre a obra ou reforma?</legend>
+          <div class="quiz-options">
+            <label><input type="radio" name="O que sabe da obra" value="Já sei os detalhes"><span>Já sei os detalhes</span></label>
+            <label><input type="radio" name="O que sabe da obra" value="Sei uma parte"><span>Sei uma parte</span></label>
+            <label><input type="radio" name="O que sabe da obra" value="Ainda não sei"><span>Ainda não sei</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset data-question data-if-name="O que sabe da obra" data-if-values='["Já sei os detalhes", "Sei uma parte"]'>
+          <legend>Como o imóvel vai ser usado? <small>Pode marcar mais de uma</small></legend>
+          <div class="quiz-options">
+            <label><input type="checkbox" name="Uso do imóvel" value="Vou morar"><span>Vou morar</span></label>
+            <label><input type="checkbox" name="Uso do imóvel" value="Casa de veraneio"><span>Casa de veraneio</span></label>
+            <label><input type="checkbox" name="Uso do imóvel" value="Casa de locação"><span>Casa de locação</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset data-question data-if-name="O que sabe da obra" data-if-values='["Já sei os detalhes", "Sei uma parte"]' data-if-pick="banho pressao">
+          <legend>Os chuveiros vão ter monocomando? <small>Um só registro para água quente e fria</small></legend>
+          <div class="quiz-options">
+            <label><input type="radio" name="Monocomando" value="Sim, em todos"><span>Sim, em todos</span></label>
+            <label><input type="radio" name="Monocomando" value="Só em alguns"><span>Só em alguns</span></label>
+            <label><input type="radio" name="Monocomando" value="Não, registros separados"><span>Não, registros separados</span></label>
+            <label><input type="radio" name="Monocomando" value="Ainda não decidi"><span>Ainda não decidi</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset data-question data-if-name="O que sabe da obra" data-if-values='["Já sei os detalhes", "Sei uma parte"]' data-if-pick="banho pressao">
+          <legend>Quais duchas vão ser usadas? <small>Pode marcar mais de uma</small></legend>
+          <div class="quiz-options">
+            <label><input type="checkbox" name="Duchas" value="Ducha comum de parede"><span>Ducha comum de parede</span></label>
+            <label><input type="checkbox" name="Duchas" value="Ducha de teto"><span>Ducha de teto</span></label>
+            <label><input type="checkbox" name="Duchas" value="Jatos laterais"><span>Jatos laterais</span></label>
+            <label><input type="checkbox" name="Duchas" value="Ducha manual"><span>Ducha manual</span></label>
+            <label><input type="checkbox" name="Duchas" value="Ainda não decidi"><span>Ainda não decidi</span></label>
+          </div>
+        </fieldset>
+
+        <label class="quiz-field" data-question data-if-name="O que sabe da obra" data-if-values='["Já sei os detalhes", "Sei uma parte"]' data-if-pick="banho pressao">Sabe a marca e o modelo das duchas?
+          <input type="text" name="Marca e modelo das duchas" placeholder="Ex.: Deca, modelo e quantidade">
+        </label>
 
         <label class="quiz-field">Cidade e bairro
           <input type="text" name="Cidade e bairro" required data-error="Informe a cidade." placeholder="Ex.: Campos do Jordão, Capivari">

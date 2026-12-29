@@ -85,6 +85,8 @@ const getSteps = () => allSteps.filter((step) => !step.dataset.stepTema || isPic
 
 const isQuestionActive = ({ dataset }) => {
   if (dataset.tema && !isPicked(dataset.tema)) return false;
+  // Só para quem marcou pelo menos um destes assuntos
+  if (dataset.ifPick && !dataset.ifPick.split(' ').some(isPicked)) return false;
   if (dataset.min) {
     const level = form.querySelector(`[data-tema="${dataset.tema}"] [data-level]:checked`);
     if (!level || level.dataset.level < dataset.min || level.dataset.level > dataset.max) return false;
