@@ -65,6 +65,16 @@
           </div>
         </fieldset>
 
+        <fieldset>
+          <legend>Como o imóvel vai ser usado? <small>Pode marcar mais de uma</small></legend>
+          <div class="quiz-options">
+            <label><input type="checkbox" name="Uso do imóvel" value="Vou morar"><span>Vou morar</span></label>
+            <label><input type="checkbox" name="Uso do imóvel" value="Casa de veraneio"><span>Casa de veraneio</span></label>
+            <label><input type="checkbox" name="Uso do imóvel" value="Casa de locação"><span>Casa de locação</span></label>
+            <label><input type="checkbox" name="Uso do imóvel" value="Uso comercial"><span>Uso comercial</span></label>
+          </div>
+        </fieldset>
+
         <fieldset data-required data-error="Escolha a situação do imóvel.">
           <legend>Situação do imóvel</legend>
           <div class="quiz-options">
@@ -94,21 +104,12 @@
         </fieldset>
 
         <!-- Quem ainda não sabe os detalhes da obra não vê as perguntas seguintes -->
-        <fieldset data-question data-if-name="Situação do imóvel" data-if-values='["Em obra ou reforma", "Ainda no projeto"]'>
+        <fieldset data-question data-if-name="Situação do imóvel" data-if-values='["Em obra ou reforma", "Ainda no projeto"]' data-if-pick="banho pressao">
           <legend>O que você já sabe sobre a obra ou reforma?</legend>
           <div class="quiz-options">
             <label><input type="radio" name="O que sabe da obra" value="Já sei os detalhes"><span>Já sei os detalhes</span></label>
             <label><input type="radio" name="O que sabe da obra" value="Sei uma parte"><span>Sei uma parte</span></label>
             <label><input type="radio" name="O que sabe da obra" value="Ainda não sei"><span>Ainda não sei</span></label>
-          </div>
-        </fieldset>
-
-        <fieldset data-question data-if-name="O que sabe da obra" data-if-values='["Já sei os detalhes", "Sei uma parte"]'>
-          <legend>Como o imóvel vai ser usado? <small>Pode marcar mais de uma</small></legend>
-          <div class="quiz-options">
-            <label><input type="checkbox" name="Uso do imóvel" value="Vou morar"><span>Vou morar</span></label>
-            <label><input type="checkbox" name="Uso do imóvel" value="Casa de veraneio"><span>Casa de veraneio</span></label>
-            <label><input type="checkbox" name="Uso do imóvel" value="Casa de locação"><span>Casa de locação</span></label>
           </div>
         </fieldset>
 
