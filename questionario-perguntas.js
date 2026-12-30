@@ -86,7 +86,7 @@ const TEMAS = [
     escala: ESCALA_PADRAO,
     perguntas: [
       { niveis: [1, 1], aviso: 'A água pode ser aquecida a gás, com energia solar ou com eletricidade. A melhor escolha depende do número de banhos e do que o imóvel já tem.' },
-      { nome: 'Sistema atual', pergunta: 'Como a água é aquecida hoje?', tipo: 'uma', niveis: [1, 3],
+      { nome: 'Sistema atual', pergunta: 'Como a água é aquecida hoje?', tipo: 'varias', niveis: [1, 3],
         opcoes: ['Chuveiro elétrico', 'Aquecedor a gás', 'Aquecedor solar', 'Reservatório elétrico (boiler)', 'Ainda não tem'] },
       { nome: 'O que incomoda', pergunta: 'O que incomoda hoje?', tipo: 'varias', niveis: [1, 2],
         opcoes: ['A água demora a esquentar', 'Esquenta pouco no frio', 'A água quente acaba', 'Conta alta', 'Pouca pressão', 'Nada, é um imóvel novo'] },
