@@ -59,6 +59,21 @@ const renderQuestion = (tema, item) => {
     </label>`;
   }
 
+  // Sem name: os arquivos vão separados das respostas
+  if (item.tipo === 'orcamento') {
+    return `<fieldset ${attrs} data-upload="orcamento" data-required
+        data-error="Anexe o orçamento para continuar. Se não tiver, escolha outra opção na pergunta acima.">
+      <legend>${title}</legend>
+      <ul class="quiz-files" hidden></ul>
+      <label class="quiz-file">
+        <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp" multiple aria-describedby="quiz-orcamento-hint-${tema.id}">
+        <span>Anexar orçamento</span>
+      </label>
+      <p id="quiz-orcamento-hint-${tema.id}" class="quiz-privacy">PDF ou foto. Até 3 arquivos, de até 20 MB cada.</p>
+      <p class="quiz-file-error quiz-msg" role="alert" hidden></p>
+    </fieldset>`;
+  }
+
   const type = item.tipo === 'varias' ? 'checkbox' : 'radio';
   return `<fieldset ${attrs}>
     <legend>${title}${type === 'checkbox' ? ' <small>Pode marcar mais de uma</small>' : ''}</legend>
@@ -163,7 +178,7 @@ const goToStep = (step) => {
 };
 
 const clearMessage = (container) => {
-  container.querySelector('.quiz-msg')?.remove();
+  container.querySelector('.quiz-msg:not(.quiz-file-error)')?.remove();
   container.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
 };
 
@@ -189,7 +204,8 @@ const validateStep = (step) => {
 
   step.querySelectorAll('fieldset[data-required]:not([hidden])').forEach((group) => {
     clearMessage(group);
-    if (group.querySelector('input:checked:enabled')) return;
+    const { upload } = group.dataset;
+    if (upload ? uploads[upload].files.length : group.querySelector('input:checked:enabled')) return;
     showMessage(group, group.dataset.error);
     firstInvalid = firstInvalid || group.querySelector('input:enabled');
   });
@@ -207,72 +223,93 @@ const validateStep = (step) => {
   return !firstInvalid;
 };
 
-// --- Projeto em PDF ---
-const MAX_FILES = 3;
+// --- Arquivos: projeto e orçamento de outra empresa ---
+const MAX_FILES = 3; // de cada tipo; o servidor aceita 6 por envio
 const MAX_FILE_SIZE = 20 * 1024 * 1024; // o mesmo limite do servidor
-const fileInput = document.getElementById('quiz-file');
-const fileList = document.getElementById('quiz-files');
-const fileError = document.getElementById('quiz-file-error');
-let files = [];
+const uploads = {
+  projeto: { rotulo: 'Projeto em PDF', extensoes: /\.pdf$/i, recusa: 'não é PDF', prefixo: '', files: [] },
+  // Pedido em cada assunto, mas a lista é uma só: o mesmo orçamento pode valer para todos
+  orcamento: { rotulo: 'Orçamento para comparar', extensoes: /\.(pdf|jpe?g|png|webp)$/i, recusa: 'não é PDF nem foto (JPG ou PNG)', prefixo: 'Orçamento - ', files: [] }
+};
+const getUploadGroups = (tipo) => [...form.querySelectorAll(`[data-upload="${tipo}"]`)];
 
-const renderFiles = () => {
-  fileList.replaceChildren(...files.map((file) => {
-    const item = document.createElement('li');
-    const name = document.createElement('span');
-    name.textContent = file.name;
-    const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.textContent = 'Remover';
-    remove.setAttribute('aria-label', `Remover ${file.name}`);
-    remove.addEventListener('click', () => {
-      files = files.filter((other) => other !== file);
-      fileError.hidden = true;
-      renderFiles();
-      fileInput.focus();
-    });
-    item.append(name, remove);
-    return item;
-  }));
-  fileList.hidden = !files.length;
-  fileInput.closest('label').hidden = files.length >= MAX_FILES;
+// Só os anexos pedidos agora: se o cliente desistir de comparar, o orçamento não vai
+const getActiveUploads = () => Object.entries(uploads)
+  .map(([tipo, upload]) => ({ ...upload, group: getUploadGroups(tipo).find((group) => !group.hidden) }))
+  .filter(({ group, files }) => group && files.length);
+
+const renderFiles = (tipo) => {
+  const upload = uploads[tipo];
+  getUploadGroups(tipo).forEach((group) => {
+    const list = group.querySelector('.quiz-files');
+    const input = group.querySelector('input[type="file"]');
+    list.replaceChildren(...upload.files.map((file) => {
+      const item = document.createElement('li');
+      const name = document.createElement('span');
+      name.textContent = file.name;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = 'Remover';
+      remove.setAttribute('aria-label', `Remover ${file.name}`);
+      remove.addEventListener('click', () => {
+        upload.files = upload.files.filter((other) => other !== file);
+        group.querySelector('.quiz-file-error').hidden = true;
+        renderFiles(tipo);
+        input.focus();
+      });
+      item.append(name, remove);
+      return item;
+    }));
+    list.hidden = !upload.files.length;
+    input.closest('label').hidden = upload.files.length >= MAX_FILES;
+    if (upload.files.length) clearMessage(group);
+  });
 };
 
-const getFileProblem = (file) => {
-  if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') return `"${file.name}" não é PDF.`;
+const getFileProblem = (file, { files, extensoes, recusa }) => {
+  // pelo nome ou pelo tipo: alguns celulares mandam o arquivo sem extensão
+  if (!extensoes.test(file.name) && !extensoes.test(`.${file.type.split('/').pop()}`)) return `"${file.name}" ${recusa}.`;
   if (file.size > MAX_FILE_SIZE) return `"${file.name}" passa de 20 MB. Você pode mandar esse pelo WhatsApp.`;
   if (files.length >= MAX_FILES) return `Dá para anexar até ${MAX_FILES} arquivos.`;
   return null;
 };
 
-fileInput.addEventListener('change', (event) => {
-  // Aqui o "change" geral do formulário não interessa: ele apagaria a mensagem de erro
-  event.stopPropagation();
-  const problems = new Set();
-  [...fileInput.files].forEach((file) => {
-    if (files.some((other) => other.name === file.name && other.size === file.size)) return;
-    const problem = getFileProblem(file);
-    if (problem) problems.add(problem);
-    else files.push(file);
+form.querySelectorAll('[data-upload] input[type="file"]').forEach((input) => {
+  input.addEventListener('change', (event) => {
+    // Aqui o "change" geral do formulário não interessa: ele apagaria a mensagem de erro
+    event.stopPropagation();
+    const group = input.closest('[data-upload]');
+    const upload = uploads[group.dataset.upload];
+    const errorText = group.querySelector('.quiz-file-error');
+    const problems = new Set();
+    [...input.files].forEach((file) => {
+      if (upload.files.some((other) => other.name === file.name && other.size === file.size)) return;
+      const problem = getFileProblem(file, upload);
+      if (problem) problems.add(problem);
+      else upload.files.push(file);
+    });
+    input.value = ''; // permite escolher de novo um arquivo removido
+    clearMessage(group);
+    errorText.textContent = [...problems].join(' ');
+    errorText.hidden = !problems.size;
+    renderFiles(group.dataset.upload);
   });
-  fileInput.value = ''; // permite escolher de novo um arquivo removido
-  fileError.textContent = [...problems].join(' ');
-  fileError.hidden = !problems.size;
-  renderFiles();
 });
 
 // Um por vez, depois das respostas: se um arquivo falhar, o contato do cliente já está salvo.
 // Devolve os nomes dos que não foram.
 const sendFiles = async (codigo) => {
   const failed = [];
-  for (const file of files) {
+  const pending = getActiveUploads().flatMap(({ files, prefixo }) => files.map((file) => ({ file, prefixo })));
+  for (const { file, prefixo } of pending) {
     try {
       if (!codigo) throw new Error('As respostas não chegaram ao app');
       const data = new FormData();
-      data.append('arquivo', file);
+      data.append('arquivo', file, prefixo + file.name);
       const response = await fetch(`${APP_URL}/${codigo}/arquivos`, { method: 'POST', body: data });
       if (!response.ok) throw new Error(`App recusou o arquivo (${response.status})`);
     } catch (error) {
-      console.error('Erro ao enviar o PDF:', error);
+      console.error('Erro ao enviar o arquivo:', error);
       failed.push(file.name);
     }
   }
@@ -282,7 +319,7 @@ const sendFiles = async (codigo) => {
 const showFilesError = (names) => {
   const box = document.getElementById('quiz-file-failed');
   const link = document.createElement('a');
-  link.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent('Olá! Preenchi o questionário do site e quero mandar o projeto em PDF.')}`;
+  link.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent('Olá! Preenchi o questionário do site e quero mandar os arquivos.')}`;
   link.target = '_blank';
   link.rel = 'noopener';
   link.textContent = 'Mandar pelo WhatsApp';
@@ -314,11 +351,9 @@ const getAnswers = () => {
       resposta: text
     });
   });
-  if (files.length) {
-    answers.set('Projeto em PDF', {
-      rotulo: 'Projeto em PDF', pergunta: getQuestionText(fileInput), resposta: files.map((file) => file.name).join(', ')
-    });
-  }
+  getActiveUploads().forEach(({ rotulo, group, files }) => {
+    answers.set(rotulo, { rotulo, pergunta: getQuestionText(group.querySelector('input')), resposta: files.map((file) => file.name).join(', ') });
+  });
   return [...answers.values()];
 };
 
@@ -370,7 +405,7 @@ const sendToApp = async (answers) => {
 };
 
 // Basta um dos dois caminhos funcionar para a equipe receber. Só avisa o cliente se os dois falharem.
-// Devolve o código do app para anexar os PDFs (nada, se o app falhou).
+// Devolve o código do app para anexar os arquivos (nada, se o app falhou).
 const sendAnswers = async (answers) => {
   const isBot = form.elements.botcheck.checked;
   const results = await Promise.allSettled([sendByEmail(answers), ...(isBot ? [] : [sendToApp(answers)])]);
@@ -421,7 +456,7 @@ form.addEventListener('submit', async (event) => {
 
   try {
     const codigo = await sendAnswers(answers);
-    if (files.length) btnNext.textContent = 'Enviando o PDF...';
+    if (getActiveUploads().length) btnNext.textContent = 'Enviando os arquivos...';
     const failedFiles = await sendFiles(codigo);
     if (failedFiles.length) showFilesError(failedFiles);
     form.hidden = true;
