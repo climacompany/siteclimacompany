@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="/questionario.css?v=2">
   <link rel="icon" type="image/png" href="/imagens/cc logo sem escrita com fundo.png">
   <script src="/questionario-perguntas.js?v=2" defer></script>
-  <script src="/questionario.js?v=5" defer></script>
+  <script src="/questionario.js?v=6" defer></script>
 </head>
 
 <body>
@@ -38,42 +38,9 @@
       <p id="quiz-step-label" class="quiz-step-label" aria-live="polite">Etapa 1</p>
       <div class="quiz-progress"><div id="quiz-progress-bar"></div></div>
 
-      <!-- Primeira etapa: necessidade. As opções vêm de questionario-perguntas.js -->
+      <!-- Primeira etapa: imóvel e obra -->
       <section class="quiz-step" data-step>
-        <h2 tabindex="-1">Sua necessidade</h2>
-
-        <fieldset data-required data-error="Escolha pelo menos uma opção.">
-          <legend>O que você precisa? <small>Pode marcar mais de uma</small></legend>
-          <div class="quiz-options" id="quiz-procura"></div>
-        </fieldset>
-      </section>
-
-      <!-- Uma etapa para cada assunto marcado, criada por questionario.js -->
-      <div id="quiz-temas"></div>
-
-      <!-- Imóvel -->
-      <section class="quiz-step" data-step hidden>
         <h2 tabindex="-1">Seu imóvel</h2>
-
-        <fieldset data-required data-error="Escolha o tipo de imóvel.">
-          <legend>Tipo de imóvel</legend>
-          <div class="quiz-options">
-            <label><input type="radio" name="Tipo de imóvel" value="Casa"><span>Casa</span></label>
-            <label><input type="radio" name="Tipo de imóvel" value="Apartamento"><span>Apartamento</span></label>
-            <label><input type="radio" name="Tipo de imóvel" value="Hotel ou pousada"><span>Hotel ou pousada</span></label>
-            <label><input type="radio" name="Tipo de imóvel" value="Comércio, indústria ou condomínio"><span>Comércio, indústria ou condomínio</span></label>
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend>Como o imóvel vai ser usado? <small>Pode marcar mais de uma</small></legend>
-          <div class="quiz-options">
-            <label><input type="checkbox" name="Uso do imóvel" value="Vou morar"><span>Vou morar</span></label>
-            <label><input type="checkbox" name="Uso do imóvel" value="Casa de veraneio"><span>Casa de veraneio</span></label>
-            <label><input type="checkbox" name="Uso do imóvel" value="Casa de locação"><span>Casa de locação</span></label>
-            <label><input type="checkbox" name="Uso do imóvel" value="Uso comercial"><span>Uso comercial</span></label>
-          </div>
-        </fieldset>
 
         <fieldset data-required data-error="Escolha a situação do imóvel.">
           <legend>Situação do imóvel</legend>
@@ -103,8 +70,8 @@
           </div>
         </fieldset>
 
-        <!-- Quem ainda não sabe os detalhes da obra não vê as perguntas seguintes -->
-        <fieldset data-question data-if-name="Situação do imóvel" data-if-values='["Em obra ou reforma", "Ainda no projeto"]' data-if-pick="banho pressao">
+        <!-- Quem ainda não sabe os detalhes da obra não vê a etapa de chuveiros e duchas -->
+        <fieldset data-question data-if-name="Situação do imóvel" data-if-values='["Em obra ou reforma", "Ainda no projeto"]'>
           <legend>O que você já sabe sobre a obra ou reforma?</legend>
           <div class="quiz-options">
             <label><input type="radio" name="O que sabe da obra" value="Já sei os detalhes"><span>Já sei os detalhes</span></label>
@@ -112,6 +79,60 @@
             <label><input type="radio" name="O que sabe da obra" value="Ainda não sei"><span>Ainda não sei</span></label>
           </div>
         </fieldset>
+
+        <fieldset data-required data-error="Escolha o tipo de imóvel.">
+          <legend>Tipo de imóvel</legend>
+          <div class="quiz-options">
+            <label><input type="radio" name="Tipo de imóvel" value="Casa"><span>Casa</span></label>
+            <label><input type="radio" name="Tipo de imóvel" value="Apartamento"><span>Apartamento</span></label>
+            <label><input type="radio" name="Tipo de imóvel" value="Hotel ou pousada"><span>Hotel ou pousada</span></label>
+            <label><input type="radio" name="Tipo de imóvel" value="Comércio, indústria ou condomínio"><span>Comércio, indústria ou condomínio</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Como o imóvel vai ser usado? <small>Pode marcar mais de uma</small></legend>
+          <div class="quiz-options">
+            <label><input type="checkbox" name="Uso do imóvel" value="Vou morar"><span>Vou morar</span></label>
+            <label><input type="checkbox" name="Uso do imóvel" value="Casa de veraneio"><span>Casa de veraneio</span></label>
+            <label><input type="checkbox" name="Uso do imóvel" value="Casa de locação"><span>Casa de locação</span></label>
+            <label><input type="checkbox" name="Uso do imóvel" value="Uso comercial"><span>Uso comercial</span></label>
+          </div>
+        </fieldset>
+
+        <label class="quiz-field">Cidade e bairro
+          <input type="text" name="Cidade e bairro" required data-error="Informe a cidade." placeholder="Ex.: Campos do Jordão, Capivari">
+        </label>
+
+        <!-- Sem name: os arquivos vão separados das respostas (ver questionario.js) -->
+        <fieldset>
+          <legend>Tem o projeto ou a planta em PDF? <small>Opcional</small></legend>
+          <ul id="quiz-files" class="quiz-files" hidden></ul>
+          <label class="quiz-file">
+            <input type="file" id="quiz-file" accept="application/pdf,.pdf" multiple aria-describedby="quiz-file-hint">
+            <span>Anexar PDF</span>
+          </label>
+          <p id="quiz-file-hint" class="quiz-privacy">Até 3 arquivos, de até 20 MB cada.</p>
+          <p id="quiz-file-error" class="quiz-msg" role="alert" hidden></p>
+        </fieldset>
+      </section>
+
+      <!-- Necessidade. As opções vêm de questionario-perguntas.js -->
+      <section class="quiz-step" data-step hidden>
+        <h2 tabindex="-1">Sua necessidade</h2>
+
+        <fieldset data-required data-error="Escolha pelo menos uma opção.">
+          <legend>O que você precisa? <small>Pode marcar mais de uma</small></legend>
+          <div class="quiz-options" id="quiz-procura"></div>
+        </fieldset>
+      </section>
+
+      <!-- Uma etapa para cada assunto marcado, criada por questionario.js -->
+      <div id="quiz-temas"></div>
+
+      <!-- Só aparece quando há pergunta ativa aqui dentro: quem já sabe da obra e quer água quente ou pressão -->
+      <section class="quiz-step" data-step data-step-optional hidden>
+        <h2 tabindex="-1">Chuveiros e duchas</h2>
 
         <fieldset data-question data-if-name="O que sabe da obra" data-if-values='["Já sei os detalhes", "Sei uma parte"]' data-if-pick="banho pressao">
           <legend>Os chuveiros vão ter monocomando? <small>Um só registro para água quente e fria</small></legend>
@@ -137,22 +158,6 @@
         <label class="quiz-field" data-question data-if-name="O que sabe da obra" data-if-values='["Já sei os detalhes", "Sei uma parte"]' data-if-pick="banho pressao">Sabe a marca e o modelo das duchas?
           <input type="text" name="Marca e modelo das duchas" placeholder="Ex.: Deca, modelo e quantidade">
         </label>
-
-        <label class="quiz-field">Cidade e bairro
-          <input type="text" name="Cidade e bairro" required data-error="Informe a cidade." placeholder="Ex.: Campos do Jordão, Capivari">
-        </label>
-
-        <!-- Sem name: os arquivos vão separados das respostas (ver questionario.js) -->
-        <fieldset>
-          <legend>Tem o projeto ou a planta em PDF? <small>Opcional</small></legend>
-          <ul id="quiz-files" class="quiz-files" hidden></ul>
-          <label class="quiz-file">
-            <input type="file" id="quiz-file" accept="application/pdf,.pdf" multiple aria-describedby="quiz-file-hint">
-            <span>Anexar PDF</span>
-          </label>
-          <p id="quiz-file-hint" class="quiz-privacy">Até 3 arquivos, de até 20 MB cada.</p>
-          <p id="quiz-file-error" class="quiz-msg" role="alert" hidden></p>
-        </fieldset>
       </section>
 
       <!-- Prazo e preferências -->

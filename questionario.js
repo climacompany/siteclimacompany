@@ -81,7 +81,11 @@ const questions = [...form.querySelectorAll('[data-question]')];
 let current = allSteps[0];
 
 const isPicked = (temaId) => form.querySelector(`[data-pick="${temaId}"]`).checked;
-const getSteps = () => allSteps.filter((step) => !step.dataset.stepTema || isPicked(step.dataset.stepTema));
+const isStepActive = (step) => {
+  if (step.dataset.stepTema) return isPicked(step.dataset.stepTema);
+  return !('stepOptional' in step.dataset) || !!step.querySelector('[data-question]:not([hidden])');
+};
+const getSteps = () => allSteps.filter(isStepActive);
 
 const isQuestionActive = ({ dataset }) => {
   if (dataset.tema && !isPicked(dataset.tema)) return false;
