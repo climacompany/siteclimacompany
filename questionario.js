@@ -22,12 +22,13 @@ const escapeHtml = (text) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<'
 const fieldName = (tema, nome) => `${tema.nome} - ${nome}`;
 
 // Atributos lidos por updateQuestions para decidir se a pergunta aparece
-const conditionAttrs = (tema, { niveis, se, noProjeto, pergunta, perguntaNoProjeto }) => {
+const conditionAttrs = (tema, { niveis, se, imovelNovo, noProjeto, pergunta, perguntaImovelNovo }) => {
   let attrs = `data-question data-tema="${tema.id}"`;
   if (niveis) attrs += ` data-min="${niveis[0]}" data-max="${niveis[1]}"`;
   if (se) attrs += ` data-if-name="${escapeHtml(fieldName(tema, se.nome))}" data-if-values="${escapeHtml(JSON.stringify(se.valores))}"`;
-  if (noProjeto !== undefined) attrs += ` data-projeto="${noProjeto ? 'so' : 'nao'}"`;
-  if (perguntaNoProjeto) attrs += ` data-texto="${escapeHtml(pergunta)}" data-texto-projeto="${escapeHtml(perguntaNoProjeto)}"`;
+  if (imovelNovo !== undefined) attrs += ` data-imovel-novo="${imovelNovo ? 'so' : 'nao'}"`;
+  if (noProjeto === false) attrs += ' data-fora-do-projeto';
+  if (perguntaImovelNovo) attrs += ` data-texto="${escapeHtml(pergunta)}" data-texto-novo="${escapeHtml(perguntaImovelNovo)}"`;
   return attrs;
 };
 
@@ -82,8 +83,9 @@ const allSteps = [...form.querySelectorAll('[data-step]')];
 const questions = [...form.querySelectorAll('[data-question]')];
 let current = allSteps[0];
 
-// Imóvel que ainda não existe: não cabe perguntar como ele é ou funciona hoje
-const isProjeto = () => form.querySelector('[name="Situação do imóvel"]:checked')?.value === 'Ainda no projeto';
+const getSituacao = () => form.querySelector('[name="Situação do imóvel"]:checked')?.value;
+// Imóvel que ninguém usa ainda: não cabe perguntar como ele funciona hoje
+const isImovelNovo = () => ['Em obra (construção nova)', 'Ainda no projeto'].includes(getSituacao());
 const isPicked = (temaId) => form.querySelector(`[data-pick="${temaId}"]`).matches(':checked:enabled');
 const isStepActive = (step) => {
   if (step.dataset.stepTema) return isPicked(step.dataset.stepTema);
@@ -93,7 +95,8 @@ const getSteps = () => allSteps.filter(isStepActive);
 
 const isQuestionActive = ({ dataset }) => {
   if (dataset.tema && !isPicked(dataset.tema)) return false;
-  if (dataset.projeto && (dataset.projeto === 'so') !== isProjeto()) return false;
+  if (dataset.imovelNovo && (dataset.imovelNovo === 'so') !== isImovelNovo()) return false;
+  if ('foraDoProjeto' in dataset && getSituacao() === 'Ainda no projeto') return false;
   // Só para quem marcou pelo menos um destes assuntos
   if (dataset.ifPick && !dataset.ifPick.split(' ').some(isPicked)) return false;
   if (dataset.min) {
@@ -112,26 +115,26 @@ const isQuestionActive = ({ dataset }) => {
 // Pergunta escondida fica desativada, então não vai no e-mail. A ordem da página garante
 // que a pergunta principal seja avaliada antes das que dependem dela.
 const updateQuestions = () => {
-  const projeto = isProjeto();
+  const novo = isImovelNovo();
   TEMAS.forEach((tema) => {
     const input = form.querySelector(`[data-pick="${tema.id}"]`);
-    const opcao = (projeto && tema.opcaoNoProjeto) || tema.opcao;
+    const opcao = (novo && tema.opcaoImovelNovo) || tema.opcao;
     input.value = opcao;
     input.nextElementSibling.textContent = opcao;
-    input.disabled = projeto && tema.noProjeto === false;
+    input.disabled = novo && tema.imovelNovo === false;
     input.closest('label').hidden = input.disabled;
   });
   questions.forEach((question) => {
     const active = isQuestionActive(question);
     question.hidden = !active;
     question.querySelectorAll('input, textarea, select').forEach((el) => {
-      const semSentido = projeto && 'soExistente' in el.dataset;
+      const semSentido = novo && 'soExistente' in el.dataset;
       el.disabled = !active || semSentido;
       if ('soExistente' in el.dataset) el.closest('label').hidden = semSentido;
     });
-    if (question.dataset.textoProjeto) {
-      const { texto, textoProjeto } = question.dataset;
-      (question.querySelector('legend') || question).firstChild.textContent = `${projeto ? textoProjeto : texto} `;
+    if (question.dataset.textoNovo) {
+      const { texto, textoNovo } = question.dataset;
+      (question.querySelector('legend') || question).firstChild.textContent = `${novo ? textoNovo : texto} `;
     }
   });
 };

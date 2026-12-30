@@ -14,8 +14,8 @@
   <link rel="stylesheet" href="/style.css?v=2">
   <link rel="stylesheet" href="/questionario.css?v=2">
   <link rel="icon" type="image/png" href="/imagens/cc logo sem escrita com fundo.png">
-  <script src="/questionario-perguntas.js?v=7" defer></script>
-  <script src="/questionario.js?v=7" defer></script>
+  <script src="/questionario-perguntas.js?v=8" defer></script>
+  <script src="/questionario.js?v=8" defer></script>
 </head>
 
 <body>
@@ -46,12 +46,13 @@
           <legend>Situação do imóvel</legend>
           <div class="quiz-options">
             <label><input type="radio" name="Situação do imóvel" value="Pronto"><span>Pronto</span></label>
-            <label><input type="radio" name="Situação do imóvel" value="Em obra ou reforma"><span>Em obra ou reforma</span></label>
+            <label><input type="radio" name="Situação do imóvel" value="Em obra (construção nova)"><span>Em obra (construção nova)</span></label>
+            <label><input type="radio" name="Situação do imóvel" value="Em reforma"><span>Em reforma</span></label>
             <label><input type="radio" name="Situação do imóvel" value="Ainda no projeto"><span>Ainda no projeto</span></label>
           </div>
         </fieldset>
 
-        <fieldset data-question data-if-name="Situação do imóvel" data-if-values='["Em obra ou reforma"]'>
+        <fieldset data-question data-if-name="Situação do imóvel" data-if-values='["Em obra (construção nova)", "Em reforma"]'>
           <legend>Em que fase está a obra?</legend>
           <div class="quiz-options">
             <label><input type="radio" name="Fase da obra" value="Fundação ou estrutura"><span>Fundação ou estrutura</span></label>
@@ -61,7 +62,7 @@
           </div>
         </fieldset>
 
-        <fieldset data-question data-if-name="Situação do imóvel" data-if-values='["Em obra ou reforma", "Ainda no projeto"]'>
+        <fieldset data-question data-if-name="Situação do imóvel" data-if-values='["Em obra (construção nova)", "Em reforma", "Ainda no projeto"]'>
           <legend>Tem arquiteto ou engenheiro no projeto?</legend>
           <div class="quiz-options">
             <label><input type="radio" name="Arquiteto ou engenheiro" value="Sim, e podem falar com ele"><span>Sim, e podem falar com ele</span></label>
@@ -71,7 +72,7 @@
         </fieldset>
 
         <!-- Quem ainda não sabe os detalhes da obra não vê a etapa de duchas -->
-        <fieldset data-question data-if-name="Situação do imóvel" data-if-values='["Em obra ou reforma", "Ainda no projeto"]'>
+        <fieldset data-question data-if-name="Situação do imóvel" data-if-values='["Em obra (construção nova)", "Em reforma", "Ainda no projeto"]'>
           <legend>O que você já sabe sobre a obra ou reforma?</legend>
           <div class="quiz-options">
             <label><input type="radio" name="O que sabe da obra" value="Já sei os detalhes"><span>Já sei os detalhes</span></label>
