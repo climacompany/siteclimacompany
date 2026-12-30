@@ -213,61 +213,29 @@ const validateStep = (step) => {
   return !firstInvalid;
 };
 
-// --- Prioridades: algumas não combinam entre si ---
-const NAO_COMBINAM = [
-  ['Conforto', 'Economia', 'Mais conforto pede um sistema mais potente e ligado por mais tempo, então a conta do mês sobe.'],
-  ['Conforto', 'Preço', 'Os sistemas mais confortáveis têm mais potência e mais recursos, então custam mais.'],
-  ['Durabilidade', 'Preço', 'Os equipamentos que duram mais são feitos com materiais melhores, então custam mais.']
+// --- Prioridades: a barra mostra se as marcadas combinam entre si ---
+const COMBINACOES = [
+  { par: ['Conforto', 'Economia'], nivel: 'ruim', motivo: 'Mais conforto aumenta a conta do mês.' },
+  { par: ['Conforto', 'Preço'], nivel: 'ruim', motivo: 'Mais conforto custa mais na compra.' },
+  { par: ['Durabilidade', 'Preço'], nivel: 'ruim', motivo: 'Equipamento que dura mais custa mais na compra.' },
+  { par: ['Preço', 'Economia'], nivel: 'medio', motivo: 'Dá para equilibrar, sem ser o melhor nos dois.' }
 ];
-const PRECO_E_ECONOMIA = 'Preço e economia juntos ficam razoáveis: não é o mais barato na compra nem a menor conta do mês, mas um meio-termo.';
+const ROTULO_COMBINACAO = { ruim: 'Não combina.', medio: 'Razoável.', bom: 'Combina bem.' };
 const priorityInputs = [...form.querySelectorAll('[name="O que mais importa"]')];
-const priorityDialog = document.getElementById('quiz-prioridade');
-const priorityNote = document.getElementById('quiz-prioridade-nota');
+const combinationBox = document.getElementById('quiz-combinacao');
 
-const getConflict = (a, b) => NAO_COMBINAM.find((pair) => pair.includes(a.value) && pair.includes(b.value))?.[2];
-
-const updatePriorityNote = () => {
+const updateCombination = () => {
   const checked = priorityInputs.filter((input) => input.checked).map((input) => input.value);
-  const show = checked.includes('Preço') && checked.includes('Economia');
-  priorityNote.textContent = show ? PRECO_E_ECONOMIA : '';
-  priorityNote.hidden = !show;
+  const found = COMBINACOES.filter(({ par }) => par.every((nome) => checked.includes(nome)));
+  // Vale o pior par: um que não combina já deixa a barra vermelha
+  const nivel = ['ruim', 'medio'].find((item) => found.some((combinacao) => combinacao.nivel === item)) || 'bom';
+  combinationBox.dataset.nivel = nivel;
+  combinationBox.querySelector('strong').textContent = ROTULO_COMBINACAO[nivel];
+  combinationBox.querySelector('span').textContent = found.filter((combinacao) => combinacao.nivel === nivel).map(({ motivo }) => motivo).join(' ');
+  combinationBox.hidden = checked.length < 2;
 };
 
-const showPriorityDialog = (chosen, conflicts) => {
-  const names = conflicts.map((input) => input.value).join(' e ');
-  const keep = (discarded) => {
-    discarded.forEach((input) => { input.checked = false; });
-    updatePriorityNote();
-    priorityDialog.close();
-  };
-  document.getElementById('quiz-prioridade-titulo').textContent = `${chosen.value} não combina com ${names}`;
-  document.getElementById('quiz-prioridade-motivos').replaceChildren(...conflicts.map((input) => {
-    const reason = document.createElement('p');
-    reason.textContent = getConflict(chosen, input);
-    return reason;
-  }));
-  const keepChosen = document.getElementById('quiz-prioridade-nova');
-  const keepPrevious = document.getElementById('quiz-prioridade-anterior');
-  keepChosen.textContent = `Ficar com ${chosen.value}`;
-  keepPrevious.textContent = `Ficar com ${names}`;
-  keepChosen.onclick = () => keep(conflicts);
-  keepPrevious.onclick = () => keep([chosen]);
-  // Fechou sem escolher (tecla Esc ou "voltar" do celular): fica com o que já estava marcado
-  priorityDialog.onclose = () => {
-    if (!chosen.checked || !conflicts.some((input) => input.checked)) return;
-    chosen.checked = false;
-    updatePriorityNote();
-  };
-  priorityDialog.showModal();
-};
-
-priorityInputs.forEach((input) => {
-  input.addEventListener('change', () => {
-    updatePriorityNote();
-    const conflicts = input.checked ? priorityInputs.filter((other) => other !== input && other.checked && getConflict(input, other)) : [];
-    if (conflicts.length) showPriorityDialog(input, conflicts);
-  });
-});
+priorityInputs.forEach((input) => input.addEventListener('change', updateCombination));
 
 // --- Arquivos: projeto e orçamento de outra empresa ---
 const MAX_FILES = 3; // de cada tipo; o servidor aceita 6 por envio
