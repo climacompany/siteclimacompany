@@ -44,7 +44,7 @@ const TEMAS = [
       { niveis: [1, 1], aviso: 'Calefação é o aquecimento dos ambientes da casa. O mais comum é água quente circulando por radiadores na parede ou por tubos embaixo do piso.' },
       { nome: 'O que quer resolver', pergunta: 'O que você quer resolver?', tipo: 'varias', niveis: [1, 2],
         opcoes: ['Casa fria no inverno', 'Quartos frios à noite', 'Umidade ou mofo', 'Gasto alto com aquecedor elétrico', 'Mais conforto para hóspedes'] },
-      { nome: 'Aquecimento atual', pergunta: 'Como você aquece os ambientes hoje?', tipo: 'uma', niveis: [1, 3],
+      { nome: 'Aquecimento atual', pergunta: 'Como você aquece os ambientes hoje?', tipo: 'varias', niveis: [1, 3],
         opcoes: ['Não aqueço', 'Aquecedor elétrico portátil', 'Lareira', 'Ar-condicionado', 'Já tenho calefação'] },
       { nome: 'Ambientes', pergunta: 'Onde você quer aquecimento?', tipo: 'varias',
         opcoes: ['Casa toda', 'Quartos', 'Salas', 'Banheiros', 'Cozinha', 'Área externa ou varanda fechada'] },
