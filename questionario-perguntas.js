@@ -101,7 +101,7 @@ const TEMAS = [
       { nome: 'Quais outros pontos', pergunta: 'Quais outros?', tipo: 'texto', niveis: [2, 4], exemplo: 'Ex.: pia da cozinha, lavanderia',
         se: { nome: 'Outros pontos', valores: ['Outros'] } },
       { nome: 'Sistema desejado', pergunta: 'Qual sistema você prefere?', tipo: 'uma', niveis: [2, 4],
-        opcoes: ['A gás, de passagem', 'A gás, com reservatório', 'Solar', 'Bomba de calor', 'Elétrico, de passagem', 'Elétrico, com reservatório', 'Quero comparar'] },
+        opcoes: ['A gás, de passagem', 'A gás, com reservatório', 'Solar', 'Bomba de calor', 'Elétrico', 'Elétrico, com reservatório', 'Quero comparar'] },
       { nome: 'Volume do reservatório', pergunta: 'Já sabe o volume do reservatório?', tipo: 'texto', niveis: [2, 4], exemplo: 'Ex.: 400 litros',
         se: { nome: 'Sistema desejado', valores: ['A gás, com reservatório', 'Solar', 'Bomba de calor', 'Elétrico, com reservatório'] } },
       { nome: 'Gás no imóvel', pergunta: 'Que gás tem no imóvel?', perguntaImovelNovo: 'Que gás o projeto prevê?', tipo: 'uma', niveis: [2, 4], opcoes: TIPOS_DE_GAS,
