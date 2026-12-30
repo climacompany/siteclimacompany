@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="/style.css?v=2">
   <link rel="stylesheet" href="/questionario.css?v=2">
   <link rel="icon" type="image/png" href="/imagens/cc logo sem escrita com fundo.png">
-  <script src="/questionario-perguntas.js?v=5" defer></script>
+  <script src="/questionario-perguntas.js?v=6" defer></script>
   <script src="/questionario.js?v=6" defer></script>
 </head>
 
@@ -70,7 +70,7 @@
           </div>
         </fieldset>
 
-        <!-- Quem ainda não sabe os detalhes da obra não vê a etapa de chuveiros e duchas -->
+        <!-- Quem ainda não sabe os detalhes da obra não vê a etapa de duchas -->
         <fieldset data-question data-if-name="Situação do imóvel" data-if-values='["Em obra ou reforma", "Ainda no projeto"]'>
           <legend>O que você já sabe sobre a obra ou reforma?</legend>
           <div class="quiz-options">
@@ -132,13 +132,13 @@
 
       <!-- Só aparece quando há pergunta ativa aqui dentro: quem já sabe da obra e quer água quente ou pressão -->
       <section class="quiz-step" data-step data-step-optional hidden>
-        <h2 tabindex="-1">Chuveiros e duchas</h2>
+        <h2 tabindex="-1">Duchas</h2>
 
         <fieldset data-question data-if-name="O que sabe da obra" data-if-values='["Já sei os detalhes", "Sei uma parte"]' data-if-pick="banho pressao">
-          <legend>Os chuveiros vão ter monocomando? <small>Um só registro para água quente e fria</small></legend>
+          <legend>As duchas vão ter monocomando? <small>Um só registro para água quente e fria</small></legend>
           <div class="quiz-options">
-            <label><input type="radio" name="Monocomando" value="Sim, em todos"><span>Sim, em todos</span></label>
-            <label><input type="radio" name="Monocomando" value="Só em alguns"><span>Só em alguns</span></label>
+            <label><input type="radio" name="Monocomando" value="Sim, em todas"><span>Sim, em todas</span></label>
+            <label><input type="radio" name="Monocomando" value="Só em algumas"><span>Só em algumas</span></label>
             <label><input type="radio" name="Monocomando" value="Não, registros separados"><span>Não, registros separados</span></label>
             <label><input type="radio" name="Monocomando" value="Ainda não decidi"><span>Ainda não decidi</span></label>
           </div>
