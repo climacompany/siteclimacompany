@@ -12,10 +12,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="/style.css?v=2">
-  <link rel="stylesheet" href="/questionario.css?v=2">
+  <link rel="stylesheet" href="/questionario.css?v=3">
   <link rel="icon" type="image/png" href="/imagens/cc logo sem escrita com fundo.png">
-  <script src="/questionario-perguntas.js?v=9" defer></script>
-  <script src="/questionario.js?v=9" defer></script>
+  <script src="/questionario-perguntas.js?v=10" defer></script>
+  <script src="/questionario.js?v=10" defer></script>
 </head>
 
 <body>
@@ -159,6 +159,48 @@
         <label class="quiz-field" data-question data-if-name="O que sabe da obra" data-if-values='["Já sei os detalhes", "Sei uma parte"]' data-if-pick="banho pressao">Sabe a marca e o modelo das duchas?
           <input type="text" name="Marca e modelo das duchas" placeholder="Ex.: Deca, modelo e quantidade">
         </label>
+      </section>
+
+      <!-- O que espera: todos respondem, uma vez só -->
+      <section class="quiz-step" data-step hidden>
+        <h2 tabindex="-1">O que você espera</h2>
+
+        <fieldset data-required data-error="Escolha uma opção.">
+          <legend>O que você espera da Clima Company?</legend>
+          <div class="quiz-options">
+            <label hidden><input type="radio" name="O que espera de nós" value="Conserto ou manutenção" data-option-pick="manutencao" disabled><span>Conserto ou manutenção</span></label>
+            <label><input type="radio" name="O que espera de nós" value="Projeto, equipamento e instalação"><span>Projeto, equipamento e instalação</span></label>
+            <label><input type="radio" name="O que espera de nós" value="Equipamento e instalação"><span>Equipamento e instalação</span></label>
+            <label><input type="radio" name="O que espera de nós" value="Só o equipamento"><span>Só o equipamento</span></label>
+            <label><input type="radio" name="O que espera de nós" value="Só a instalação"><span>Só a instalação</span></label>
+            <label><input type="radio" name="O que espera de nós" value="Comparar com outro orçamento"><span>Comparar com outro orçamento</span></label>
+            <label><input type="radio" name="O que espera de nós" value="Ainda não sei, quero orientação"><span>Ainda não sei, quero orientação</span></label>
+          </div>
+        </fieldset>
+
+        <!-- Mini termo. O texto do legend vai junto com a resposta, no máximo 200 letras (limite do app) -->
+        <fieldset class="quiz-termo" data-question data-if-name="O que espera de nós" data-if-values='["Só a instalação"]' data-required data-error="Marque que está de acordo para continuar, ou escolha outra opção acima.">
+          <legend>A Clima Company não faz apenas a instalação. Só instalamos os equipamentos que nós fornecemos.</legend>
+          <div class="quiz-options">
+            <label><input type="checkbox" name="Termo de instalação" value="Li e estou de acordo"><span>Li e estou de acordo</span></label>
+          </div>
+        </fieldset>
+
+        <label class="quiz-field" data-question data-if-name="O que espera de nós" data-if-values='["Só a instalação"]'>Assine com seu nome completo
+          <input type="text" name="Assinatura do termo" autocomplete="name" required pattern="\s*\S+\s+\S.*" data-error="Escreva seu nome e sobrenome para assinar.">
+        </label>
+
+        <!-- Sem name: os arquivos vão separados das respostas (ver questionario.js) -->
+        <fieldset data-question data-if-name="O que espera de nós" data-if-values='["Comparar com outro orçamento"]' data-upload="orcamento" data-required data-error="Anexe o orçamento para continuar. Se não tiver, escolha outra opção na pergunta acima.">
+          <legend>Anexe o orçamento que você já tem</legend>
+          <ul class="quiz-files" hidden></ul>
+          <label class="quiz-file">
+            <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp" multiple aria-describedby="quiz-orcamento-hint">
+            <span>Anexar orçamento</span>
+          </label>
+          <p id="quiz-orcamento-hint" class="quiz-privacy">PDF ou foto. Até 3 arquivos, de até 20 MB cada.</p>
+          <p class="quiz-file-error quiz-msg" role="alert" hidden></p>
+        </fieldset>
       </section>
 
       <!-- Prazo e preferências -->

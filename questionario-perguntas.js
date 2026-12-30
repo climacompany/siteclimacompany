@@ -7,8 +7,7 @@
  * Campos de cada pergunta:
  *   nome      nome curto da resposta, usado no resumo do app
  *   pergunta  o que o cliente lê, e também o que aparece no e-mail
- *   tipo      'uma' (escolhe uma), 'varias' (marca várias), 'texto' (linha), 'longo' (caixa de texto)
- *             ou 'orcamento' (anexo obrigatório do orçamento de outra empresa)
+ *   tipo      'uma' (escolhe uma), 'varias' (marca várias), 'texto' (linha) ou 'longo' (caixa de texto)
  *   opcoes    alternativas, para 'uma' e 'varias'
  *   niveis    [de, até] na escala; sem isso, aparece em todos os níveis
  *   se        só aparece se outra pergunta do mesmo assunto tiver uma destas respostas
@@ -35,16 +34,6 @@ const TIPOS_DE_GAS = ['GLP (botijão ou central)', 'Gás natural (encanado)', 'A
 const PROJETO = {
   nome: 'Projeto', pergunta: 'Você já tem projeto?', tipo: 'uma', niveis: [3, 4],
   opcoes: ['Sim, projeto completo', 'Só a planta do imóvel', 'Não tenho']
-};
-
-const O_QUE_ESPERA = {
-  nome: 'O que espera de nós', pergunta: 'O que você espera da Clima Company?', tipo: 'uma', niveis: [3, 4],
-  opcoes: ['Projeto, equipamento e instalação', 'Equipamento e instalação', 'Só o equipamento', 'Só a instalação', 'Comparar com outro orçamento']
-};
-
-const ORCAMENTO = {
-  nome: 'Orçamento para comparar', pergunta: 'Anexe o orçamento que você já tem', tipo: 'orcamento',
-  se: { nome: 'O que espera de nós', valores: ['Comparar com outro orçamento'] }
 };
 
 const TEMAS = [
@@ -88,9 +77,7 @@ const TEMAS = [
         opcoes: ['Um controle para a casa toda', 'Um controle por ambiente', 'Pelo celular', 'Quero indicação'] },
       PROJETO,
       { nome: 'Potência calculada', pergunta: 'Já tem a potência calculada?', tipo: 'texto', niveis: [4, 4], exemplo: 'Em kW ou kcal/h, se souber' },
-      { nome: 'Marca e modelo desejados', pergunta: 'Tem marca ou modelo em mente?', tipo: 'texto', niveis: [4, 4], exemplo: 'Caldeira, radiadores, controles' },
-      O_QUE_ESPERA,
-      ORCAMENTO
+      { nome: 'Marca e modelo desejados', pergunta: 'Tem marca ou modelo em mente?', tipo: 'texto', niveis: [4, 4], exemplo: 'Caldeira, radiadores, controles' }
     ]
   },
   {
@@ -134,9 +121,7 @@ const TEMAS = [
         opcoes: ['Sim, com recirculação', 'Não é prioridade', 'Quero entender melhor'] },
       PROJETO,
       { nome: 'Vazão', pergunta: 'Sabe a vazão necessária?', tipo: 'texto', niveis: [4, 4], exemplo: 'Ex.: 33 L/min' },
-      { nome: 'Marca e modelo desejados', pergunta: 'Tem marca ou modelo em mente?', tipo: 'texto', niveis: [4, 4], exemplo: 'Ex.: Rinnai, modelo...' },
-      O_QUE_ESPERA,
-      ORCAMENTO
+      { nome: 'Marca e modelo desejados', pergunta: 'Tem marca ou modelo em mente?', tipo: 'texto', niveis: [4, 4], exemplo: 'Ex.: Rinnai, modelo...' }
     ]
   },
   {
@@ -166,9 +151,7 @@ const TEMAS = [
       { nome: 'Casa de máquinas', pergunta: 'A que distância fica a casa de máquinas?', perguntaImovelNovo: 'A que distância vai ficar a casa de máquinas?', tipo: 'texto', niveis: [3, 4], exemplo: 'Ex.: 10 metros da piscina' },
       PROJETO,
       { nome: 'Volume', pergunta: 'Sabe o volume de água?', tipo: 'texto', niveis: [4, 4], exemplo: 'Ex.: 45 mil litros' },
-      { nome: 'Marca e modelo desejados', pergunta: 'Tem marca, modelo ou potência em mente?', tipo: 'texto', niveis: [4, 4] },
-      O_QUE_ESPERA,
-      ORCAMENTO
+      { nome: 'Marca e modelo desejados', pergunta: 'Tem marca, modelo ou potência em mente?', tipo: 'texto', niveis: [4, 4] }
     ]
   },
   {
@@ -196,9 +179,7 @@ const TEMAS = [
       { nome: 'Aquecedor no imóvel', pergunta: 'Tem aquecedor de água?', perguntaImovelNovo: 'O projeto prevê aquecedor de água?', tipo: 'uma', niveis: [3, 4], opcoes: ['A gás', 'Solar', 'Elétrico, com reservatório', 'Não tem'] },
       { nome: 'Voltagem', pergunta: 'Qual a voltagem no local da bomba?', perguntaImovelNovo: 'Qual vai ser a voltagem no local da bomba?', tipo: 'uma', niveis: [3, 4], opcoes: ['127 V', '220 V', 'Trifásica', 'Não sei'] },
       { nome: 'Vazão e pressão', pergunta: 'Sabe a vazão e a pressão necessárias?', tipo: 'texto', niveis: [4, 4], exemplo: 'Ex.: 60 L/min e 20 mca' },
-      { nome: 'Marca e modelo desejados', pergunta: 'Tem marca ou modelo em mente?', tipo: 'texto', niveis: [4, 4], exemplo: 'Ex.: Rowa, Texius' },
-      O_QUE_ESPERA,
-      ORCAMENTO
+      { nome: 'Marca e modelo desejados', pergunta: 'Tem marca ou modelo em mente?', tipo: 'texto', niveis: [4, 4], exemplo: 'Ex.: Rowa, Texius' }
     ]
   },
   {

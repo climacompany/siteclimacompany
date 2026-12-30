@@ -59,21 +59,6 @@ const renderQuestion = (tema, item) => {
     </label>`;
   }
 
-  // Sem name: os arquivos vão separados das respostas
-  if (item.tipo === 'orcamento') {
-    return `<fieldset ${attrs} data-upload="orcamento" data-required
-        data-error="Anexe o orçamento para continuar. Se não tiver, escolha outra opção na pergunta acima.">
-      <legend>${title}</legend>
-      <ul class="quiz-files" hidden></ul>
-      <label class="quiz-file">
-        <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp" multiple aria-describedby="quiz-orcamento-hint-${tema.id}">
-        <span>Anexar orçamento</span>
-      </label>
-      <p id="quiz-orcamento-hint-${tema.id}" class="quiz-privacy">PDF ou foto. Até 3 arquivos, de até 20 MB cada.</p>
-      <p class="quiz-file-error quiz-msg" role="alert" hidden></p>
-    </fieldset>`;
-  }
-
   const type = item.tipo === 'varias' ? 'checkbox' : 'radio';
   return `<fieldset ${attrs}>
     <legend>${title}${type === 'checkbox' ? ' <small>Pode marcar mais de uma</small>' : ''}</legend>
@@ -137,6 +122,11 @@ const updateQuestions = () => {
     input.value = opcao;
     input.nextElementSibling.textContent = opcao;
     input.disabled = novo && tema.imovelNovo === false;
+    input.closest('label').hidden = input.disabled;
+  });
+  // Alternativa que só faz sentido para quem marcou o assunto
+  form.querySelectorAll('[data-option-pick]').forEach((input) => {
+    input.disabled = !isPicked(input.dataset.optionPick);
     input.closest('label').hidden = input.disabled;
   });
   questions.forEach((question) => {
@@ -210,7 +200,7 @@ const validateStep = (step) => {
     firstInvalid = firstInvalid || group.querySelector('input:enabled');
   });
 
-  step.querySelectorAll('.quiz-field [data-error]').forEach((el) => {
+  step.querySelectorAll('.quiz-field [data-error]:enabled').forEach((el) => {
     const field = el.closest('.quiz-field');
     clearMessage(field);
     if (isFieldValid(el)) return;
@@ -228,42 +218,39 @@ const MAX_FILES = 3; // de cada tipo; o servidor aceita 6 por envio
 const MAX_FILE_SIZE = 20 * 1024 * 1024; // o mesmo limite do servidor
 const uploads = {
   projeto: { rotulo: 'Projeto em PDF', extensoes: /\.pdf$/i, recusa: 'não é PDF', prefixo: '', files: [] },
-  // Pedido em cada assunto, mas a lista é uma só: o mesmo orçamento pode valer para todos
   orcamento: { rotulo: 'Orçamento para comparar', extensoes: /\.(pdf|jpe?g|png|webp)$/i, recusa: 'não é PDF nem foto (JPG ou PNG)', prefixo: 'Orçamento - ', files: [] }
 };
-const getUploadGroups = (tipo) => [...form.querySelectorAll(`[data-upload="${tipo}"]`)];
+const getUploadGroup = (tipo) => form.querySelector(`[data-upload="${tipo}"]`);
 
 // Só os anexos pedidos agora: se o cliente desistir de comparar, o orçamento não vai
 const getActiveUploads = () => Object.entries(uploads)
-  .map(([tipo, upload]) => ({ ...upload, group: getUploadGroups(tipo).find((group) => !group.hidden) }))
-  .filter(({ group, files }) => group && files.length);
+  .map(([tipo, upload]) => ({ ...upload, group: getUploadGroup(tipo) }))
+  .filter(({ group, files }) => !group.hidden && files.length);
 
 const renderFiles = (tipo) => {
   const upload = uploads[tipo];
-  getUploadGroups(tipo).forEach((group) => {
-    const list = group.querySelector('.quiz-files');
-    const input = group.querySelector('input[type="file"]');
-    list.replaceChildren(...upload.files.map((file) => {
-      const item = document.createElement('li');
-      const name = document.createElement('span');
-      name.textContent = file.name;
-      const remove = document.createElement('button');
-      remove.type = 'button';
-      remove.textContent = 'Remover';
-      remove.setAttribute('aria-label', `Remover ${file.name}`);
-      remove.addEventListener('click', () => {
-        upload.files = upload.files.filter((other) => other !== file);
-        group.querySelector('.quiz-file-error').hidden = true;
-        renderFiles(tipo);
-        input.focus();
-      });
-      item.append(name, remove);
-      return item;
-    }));
-    list.hidden = !upload.files.length;
-    input.closest('label').hidden = upload.files.length >= MAX_FILES;
-    if (upload.files.length) clearMessage(group);
-  });
+  const group = getUploadGroup(tipo);
+  const list = group.querySelector('.quiz-files');
+  const input = group.querySelector('input[type="file"]');
+  list.replaceChildren(...upload.files.map((file) => {
+    const item = document.createElement('li');
+    const name = document.createElement('span');
+    name.textContent = file.name;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = 'Remover';
+    remove.setAttribute('aria-label', `Remover ${file.name}`);
+    remove.addEventListener('click', () => {
+      upload.files = upload.files.filter((other) => other !== file);
+      group.querySelector('.quiz-file-error').hidden = true;
+      renderFiles(tipo);
+      input.focus();
+    });
+    item.append(name, remove);
+    return item;
+  }));
+  list.hidden = !upload.files.length;
+  input.closest('label').hidden = upload.files.length >= MAX_FILES;
 };
 
 const getFileProblem = (file, { files, extensoes, recusa }) => {
