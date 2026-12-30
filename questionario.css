@@ -245,6 +245,45 @@
   clear: both;
 }
 
+#quiz-prioridade-nota {
+  margin: 0.75rem 0 0;
+}
+
+.quiz-dialog {
+  width: min(32rem, calc(100vw - 2rem));
+  margin: auto;
+  padding: 1.5rem;
+  color: var(--text-main);
+  background: var(--surface-color);
+  border: 1px solid var(--color-brand-hover);
+  border-radius: var(--radius-md);
+}
+
+.quiz-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.quiz-dialog h2 {
+  margin-bottom: 1rem;
+  font-size: 1.35rem;
+  line-height: 1.3;
+}
+
+.quiz-dialog p {
+  margin-bottom: 1rem;
+}
+
+.quiz-dialog-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.quiz-dialog-acoes button {
+  flex: 1 1 12rem;
+  font: 600 1rem var(--font-primary);
+}
+
 .quiz-trap {
   display: none;
 }

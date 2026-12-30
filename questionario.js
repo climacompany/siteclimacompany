@@ -213,6 +213,62 @@ const validateStep = (step) => {
   return !firstInvalid;
 };
 
+// --- Prioridades: algumas não combinam entre si ---
+const NAO_COMBINAM = [
+  ['Conforto', 'Economia', 'Mais conforto pede um sistema mais potente e ligado por mais tempo, então a conta do mês sobe.'],
+  ['Conforto', 'Preço', 'Os sistemas mais confortáveis têm mais potência e mais recursos, então custam mais.'],
+  ['Durabilidade', 'Preço', 'Os equipamentos que duram mais são feitos com materiais melhores, então custam mais.']
+];
+const PRECO_E_ECONOMIA = 'Preço e economia juntos ficam razoáveis: não é o mais barato na compra nem a menor conta do mês, mas um meio-termo.';
+const priorityInputs = [...form.querySelectorAll('[name="O que mais importa"]')];
+const priorityDialog = document.getElementById('quiz-prioridade');
+const priorityNote = document.getElementById('quiz-prioridade-nota');
+
+const getConflict = (a, b) => NAO_COMBINAM.find((pair) => pair.includes(a.value) && pair.includes(b.value))?.[2];
+
+const updatePriorityNote = () => {
+  const checked = priorityInputs.filter((input) => input.checked).map((input) => input.value);
+  const show = checked.includes('Preço') && checked.includes('Economia');
+  priorityNote.textContent = show ? PRECO_E_ECONOMIA : '';
+  priorityNote.hidden = !show;
+};
+
+const showPriorityDialog = (chosen, conflicts) => {
+  const names = conflicts.map((input) => input.value).join(' e ');
+  const keep = (discarded) => {
+    discarded.forEach((input) => { input.checked = false; });
+    updatePriorityNote();
+    priorityDialog.close();
+  };
+  document.getElementById('quiz-prioridade-titulo').textContent = `${chosen.value} não combina com ${names}`;
+  document.getElementById('quiz-prioridade-motivos').replaceChildren(...conflicts.map((input) => {
+    const reason = document.createElement('p');
+    reason.textContent = getConflict(chosen, input);
+    return reason;
+  }));
+  const keepChosen = document.getElementById('quiz-prioridade-nova');
+  const keepPrevious = document.getElementById('quiz-prioridade-anterior');
+  keepChosen.textContent = `Ficar com ${chosen.value}`;
+  keepPrevious.textContent = `Ficar com ${names}`;
+  keepChosen.onclick = () => keep(conflicts);
+  keepPrevious.onclick = () => keep([chosen]);
+  // Fechou sem escolher (tecla Esc ou "voltar" do celular): fica com o que já estava marcado
+  priorityDialog.onclose = () => {
+    if (!chosen.checked || !conflicts.some((input) => input.checked)) return;
+    chosen.checked = false;
+    updatePriorityNote();
+  };
+  priorityDialog.showModal();
+};
+
+priorityInputs.forEach((input) => {
+  input.addEventListener('change', () => {
+    updatePriorityNote();
+    const conflicts = input.checked ? priorityInputs.filter((other) => other !== input && other.checked && getConflict(input, other)) : [];
+    if (conflicts.length) showPriorityDialog(input, conflicts);
+  });
+});
+
 // --- Arquivos: projeto e orçamento de outra empresa ---
 const MAX_FILES = 3; // de cada tipo; o servidor aceita 6 por envio
 const MAX_FILE_SIZE = 20 * 1024 * 1024; // o mesmo limite do servidor
